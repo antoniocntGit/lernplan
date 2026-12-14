@@ -572,6 +572,25 @@ h2{font-size:clamp(24px,3vw,32px);margin:0 0 16px}
             <textarea id="pu-sqlt" class="pusql" rows="6" readonly hidden></textarea>
           </details>
         </div>
+        <div class="pub" id="ap" hidden>
+          <h3>App-Sperre</h3>
+          <p class="note">Instagram, Snapchat, TikTok, YouTube und Netflix öffnen sich erst, wenn alle Lernplan-Punkte von heute abgehakt sind. Beim Öffnen dieser Apps fragt ein iPhone-Kurzbefehl deinen persönlichen Status-Link ab.</p>
+          <p class="fmsg" id="ap-st"></p>
+          <input type="text" class="pusql" id="ap-url" readonly hidden aria-label="Persönlicher Status-Link">
+          <div class="syb"><button type="button" class="btn" id="ap-mk">Status-Link erstellen</button><button type="button" class="btn" id="ap-cp" hidden>Link kopieren</button><button type="button" class="btn ghost" id="ap-chk" hidden>Jetzt prüfen</button></div>
+          <details class="ish" id="ap-set"><summary>Kurzbefehl einrichten (einmalig, auf dem iPhone)</summary>
+            <ol>
+              <li>Hier «Link kopieren» tippen.</li>
+              <li>App «Kurzbefehle» → «Automation» → «+» → «App». Bei «App» Instagram, Snapchat, TikTok, YouTube und Netflix wählen, «Wird geöffnet» angehakt lassen, «Sofort ausführen» wählen → «Weiter» → «Neue leere Automation».</li>
+              <li>Aktion «Inhalte von URL abrufen» hinzufügen, auf «URL» tippen und den Link einsetzen.</li>
+              <li>Aktion «Text» hinzufügen, ins Feld tippen und über der Tastatur «Inhalte von URL» wählen.</li>
+              <li>Aktion «Wenn» hinzufügen: «Text» · «ist nicht» · <code>frei</code> (klein geschrieben).</li>
+              <li>Aktion «Mitteilung anzeigen» hinzufügen und als Inhalt die Variable «Text» einsetzen. Dann nach «Home-Bildschirm» suchen und «Zum Home-Bildschirm» hinzufügen. Beide Aktionen zwischen «Wenn» und «Sonst» ziehen.</li>
+              <li>«Fertig». Beim Öffnen von Instagram & Co. springt das iPhone jetzt zum Home-Bildschirm und zeigt, was noch offen ist, bis alles abgehakt ist.</li>
+            </ol>
+            <p>Die Supabase-Funktion «lernplan-push» muss dafür die neue Version haben (index.ts aus der ZIP, einmal neu «Deploy»).</p>
+          </details>
+        </div>
       </div>
       <div class="syc" id="sy-c" hidden><p id="sy-ct"></p><div class="syb"><button type="button" class="btn" id="sy-take">Stand aus der Cloud übernehmen</button><button type="button" class="btn ghost" id="sy-push">Diesen Stand hochladen</button></div></div>
       <p class="fmsg" id="sy-msg" aria-live="polite"></p>
@@ -1681,7 +1700,7 @@ function renderSync(){
   const state=syBusy?"Gleiche ab …":SY.last?`Zuletzt abgeglichen: ${fmtTs(SY.last)}.`:"Noch nicht abgeglichen.";
   $("sy-who").innerHTML=`<span class="sok" aria-hidden="true"></span>${esc(`Verbunden als ${SY.email||"Konto"}. ${state}${SY.dirty&&!syBusy?" Änderungen werden übertragen …":""}`)}`;
   $("st").textContent=`Abgleich aktiv · ${syBusy?"gleicht ab …":SY.last?"zuletzt "+fmtTs(SY.last):"noch nicht abgeglichen"}`;
-  renderPush();
+  renderPush();renderSperre();
   if(syConflict)$("sy-ct").textContent=syConflict.first
     ?`In Supabase liegt schon ein Stand vom ${fmtTs(syConflict.row.geaendert)}, und auf diesem Gerät sind ebenfalls Daten. Welchen Stand willst du behalten? Der andere wird ersetzt.`
     :`Auf einem anderen Gerät wurde der Stand geändert (${fmtTs(syConflict.row.geaendert)}), während es hier Änderungen gab, die noch nicht übertragen waren. Welchen Stand willst du behalten?`;
@@ -1838,6 +1857,44 @@ $("pu-sql").addEventListener("click",async()=>{
   ta.value=t;
   try{await navigator.clipboard.writeText(t);puMsg("SQL kopiert. In Supabase im «SQL Editor» einfügen und «Run» tippen.")}
   catch(x){ta.hidden=false;ta.focus();ta.select();puMsg("Kopieren ging nicht automatisch: Text im Feld markieren und kopieren.",true)}
+});
+
+/* ===== App-Sperre: persönlicher Status-Link für einen iOS-Kurzbefehl («frei» oder «Noch N offen: …») ===== */
+const apMsg=(m,err)=>cfMsg("ap-st",m,err);
+const apUrl=()=>SY.sperre?SY.url+fnPath+"?sperre="+encodeURIComponent(SY.sperre):"";
+function renderSperre(){
+  const box=$("ap");if(!box)return;
+  if(HOSTED||!syncOn()){box.hidden=true;return}
+  box.hidden=false;
+  const u=apUrl(),f=$("ap-url");
+  f.hidden=!u;if(f.value!==u)f.value=u;
+  $("ap-mk").hidden=!!u;$("ap-cp").hidden=$("ap-chk").hidden=!u;
+}
+$("ap-mk").addEventListener("click",async()=>{
+  const b=$("ap-mk");b.disabled=true;apMsg("Erstelle Link …");
+  try{
+    const r=await api("POST",fnPath,{action:"sperre-link"});
+    if(!r||!r.token)throw Object.assign(new Error("Die Supabase-Funktion hat keinen Link geliefert."),{sb:true});
+    SY.sperre=r.token;saveSY();renderSperre();
+    apMsg("Link erstellt. Tippe auf «Link kopieren» und richte den Kurzbefehl ein (Anleitung unten).");
+    $("ap-set").open=true;
+  }catch(e){apMsg(e&&e.status===404?"Die Supabase-Funktion «lernplan-push» fehlt. Siehe «Einrichtung in Supabase» bei den Mitteilungen.":e&&e.status===400?"Die Supabase-Funktion «lernplan-push» ist noch die alte Version. Ersetze ihren Code durch die neue index.ts aus der ZIP und tippe «Deploy».":netFail(e),true)}
+  finally{b.disabled=false}
+});
+$("ap-cp").addEventListener("click",async()=>{
+  const u=apUrl(),f=$("ap-url");
+  try{await navigator.clipboard.writeText(u);apMsg("Link kopiert. Jetzt in der App «Kurzbefehle» einsetzen.")}
+  catch(x){f.focus();f.select();apMsg("Kopieren ging nicht automatisch: Link im Feld markieren und kopieren.",true)}
+});
+$("ap-chk").addEventListener("click",async()=>{
+  apMsg("Prüfe …");
+  try{
+    if(SY.dirty){clearTimeout(syTimer);await syncNow()}
+    const r=await fetch(apUrl(),{cache:"no-store"}),t=(await r.text()).trim();
+    if(!r.ok)apMsg(r.status===400?"Die Supabase-Funktion «lernplan-push» ist noch die alte Version. Ersetze ihren Code durch die neue index.ts aus der ZIP und tippe «Deploy».":r.status===404?"Die Supabase-Funktion «lernplan-push» fehlt.":r.status===401?"Die Supabase-Funktion verlangt eine Anmeldung: In Supabase bei «lernplan-push» «Verify JWT» ausschalten.":`Supabase meldet einen Fehler (${r.status}).`,true);
+    else if(t==="frei")apMsg("Frei: Alle Lernplan-Punkte von heute sind erledigt. Die Apps öffnen sich normal.");
+    else apMsg((/^Noch \d+ offen/.test(t)?"Gesperrt. ":"")+t,!/^Noch \d+ offen/.test(t));
+  }catch(e){apMsg("Die Supabase-Funktion ist nicht erreichbar. Prüfe die Internetverbindung.",true)}
 });
 
 /* Eigene Web-App: Offline-Modus und dauerhafter Speicher (nicht in Claude, nicht als lokale Datei) */
