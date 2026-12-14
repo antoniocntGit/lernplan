@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Lernplan">
 <title>Lernplan Prüfungsphase</title>
-<meta name="claude:search" content="Lernplan für eine Prüfungsphase mit drei umschaltbaren Dashboards. Der Lernplan zeigt die Lernpunkte von heute und morgen als Kalenderblätter zum Abhaken, offene Punkte und einen Tagesstreifen mit Prüfungstagen. Der weisse Kalender zeigt private Termine von heute und morgen gross und alle Termine in einer Monatsansicht, mit Import aus .ics-Dateien oder eingefügtem Text. Das Fitness-Dashboard zeigt die Übungen des Tages mit Bild oder Video und Satz-Zeilen für Gewicht und Wiederholungen. Am Seitenende lassen sich alle Daten über Supabase zwischen Geräten abgleichen oder als JSON sichern.">
+<meta name="claude:search" content="Lernplan für eine Prüfungsphase mit drei umschaltbaren Dashboards. Der Lernplan zeigt die Lernpunkte von heute und morgen als Kalenderblätter zum Abhaken, offene Punkte und einen Tagesstreifen mit Prüfungstagen. Der weisse Kalender zeigt private Termine von heute und morgen gross und alle Termine in einer Monatsansicht, mit Import aus .ics-Dateien oder eingefügtem Text. Das Fitness-Dashboard zeigt die Übungen des Tages mit Bild oder Video und Satz-Zeilen für Gewicht und Wiederholungen. Am Seitenende lassen sich Daten über Supabase abgleichen, Mitteilungen einschalten oder als JSON sichern.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
@@ -482,6 +482,7 @@ h2{font-size:clamp(24px,3vw,32px);margin:0 0 16px}
       <label class="fl"><span>Sätze</span><input type="number" id="ff-s" min="1" max="20" value="3"></label>
       <label class="fl"><span>Ziel-Wdh.</span><input type="text" id="ff-r" maxlength="12" value="10"></label>
       <fieldset class="days wide2" id="ff-d"><legend>Wochentage</legend></fieldset>
+      <fieldset class="days wide2" id="ff-m"><legend>Muskelgruppen (optional, sonst automatisch erkannt)</legend></fieldset>
       <label class="fl wide2"><span>Eigene Bild-, GIF- oder MP4-URL (optional)</span><input type="url" id="ff-u" maxlength="1000" placeholder="https://…"></label>
       <div class="wide2"><button type="submit" class="btn">Übung hinzufügen</button></div>
     </form>
@@ -535,6 +536,11 @@ h2{font-size:clamp(24px,3vw,32px);margin:0 0 16px}
 .syc{margin-top:12px;background:color-mix(in srgb,var(--fit) 14%,var(--bg));border-radius:6px;padding:14px 16px;display:grid;gap:10px}
 .syc p{margin:0}
 .syf[hidden],.syo[hidden],.syc[hidden],.syn[hidden]{display:none}
+.pub{margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
+.pub h3{margin:0 0 4px;font-size:18px}
+.pub .note{margin:0 0 6px}
+.pub[hidden],.pub button[hidden]{display:none}
+.pusql{width:100%;margin-top:10px;font:13px/1.4 ui-monospace,Menlo,Consolas,monospace;border:1.5px solid var(--line);border-radius:4px;padding:8px;background:var(--bg);color:var(--ink)}
 .sok{display:inline-block;width:9px;height:9px;border-radius:50%;background:#1f9d55;margin-right:6px;vertical-align:1px}
 #sy-msg:empty{display:none}
 </style>
@@ -549,7 +555,24 @@ h2{font-size:clamp(24px,3vw,32px);margin:0 0 16px}
         <label class="fl"><span>Passwort</span><input type="password" id="sy-pw" autocomplete="current-password"></label>
         <div class="wide syb"><button type="submit" class="btn" id="sy-go">Verbinden</button></div>
       </form>
-      <div class="syo" id="sy-on" hidden><p id="sy-who"></p><div class="syb"><button type="button" class="btn" id="sy-now">Jetzt abgleichen</button><button type="button" class="btn ghost" id="sy-out">Abmelden</button></div></div>
+      <div class="syo" id="sy-on" hidden><p id="sy-who"></p><div class="syb"><button type="button" class="btn" id="sy-now">Jetzt abgleichen</button><button type="button" class="btn ghost" id="sy-out">Abmelden</button></div>
+        <div class="pub" id="pu">
+          <h3>Mitteilungen</h3>
+          <p class="note">07:45 was heute ansteht · 18:00 was von heute noch offen ist · 21:00 was morgen ansteht. Jeweils Lernen, Privat und Fitness (Muskelgruppen).</p>
+          <p class="fmsg" id="pu-st"></p>
+          <div class="syb"><button type="button" class="btn" id="pu-on">Mitteilungen einschalten</button><button type="button" class="btn ghost" id="pu-test">Test senden</button><button type="button" class="btn ghost" id="pu-off">Ausschalten</button></div>
+          <details class="ish" id="pu-set"><summary>Einrichtung in Supabase (einmalig)</summary>
+            <ol>
+              <li>In Supabase links «Edge Functions» → «Deploy a new function» → «Via Editor». Name: <code>lernplan-push</code>. Den ganzen Inhalt der Datei <code>supabase/functions/lernplan-push/index.ts</code> aus der ZIP einfügen und «Deploy function» tippen.</li>
+              <li>In der Funktion unter «Details» die JWT-Prüfung («Verify JWT») ausschalten und speichern.</li>
+              <li>Hier «SQL für Mitteilungen kopieren» tippen, in Supabase «SQL Editor» → «New query» einfügen und «Run».</li>
+              <li>Zurück in der App «Mitteilungen einschalten» tippen, erlauben und «Test senden».</li>
+            </ol>
+            <div class="syb"><button type="button" class="btn ghost" id="pu-sql">SQL für Mitteilungen kopieren</button></div>
+            <textarea id="pu-sqlt" class="pusql" rows="6" readonly hidden></textarea>
+          </details>
+        </div>
+      </div>
       <div class="syc" id="sy-c" hidden><p id="sy-ct"></p><div class="syb"><button type="button" class="btn" id="sy-take">Stand aus der Cloud übernehmen</button><button type="button" class="btn ghost" id="sy-push">Diesen Stand hochladen</button></div></div>
       <p class="fmsg" id="sy-msg" aria-live="polite"></p>
     </div>
@@ -1234,8 +1257,26 @@ const cleanFx=v=>{
   const days=[...new Set((Array.isArray(v.days)?v.days:[]).map(Number).filter(n=>Number.isInteger(n)&&n>=0&&n<=6))].sort();
   if(!days.length)return null;
   const w=v.w&&typeof v.w==="object"?{src:cleanUrl(v.w.src),name:String(v.w.name||"").slice(0,120),err:!!v.w.err,at:Number(v.w.at)||0}:null;
-  return {id,name,days,sets:Math.min(20,Math.max(1,parseInt(v.sets)||3)),reps:String(v.reps||"").trim().slice(0,12),media:cleanUrl(v.media),w,t:Number(v.t)||0};
+  return {id,name,days,sets:Math.min(20,Math.max(1,parseInt(v.sets)||3)),reps:String(v.reps||"").trim().slice(0,12),media:cleanUrl(v.media),mg:(Array.isArray(v.mg)?v.mg:[]).filter(m=>MGS.includes(m)),w,t:Number(v.t)||0};
 };
+const MGS=["Brust","Rücken","Schultern","Bizeps","Trizeps","Unterarme","Bauch","Beine","Po","Waden","Ganzkörper","Cardio"];
+const MG_RULES=[
+  [/bank|brust|bench|chest|fly|flies|butterfly|liegest|push.?up|pec/i,"Brust"],
+  [/\brudern|\brow\b|klimmz|pull.?up|chin.?up|latzug|lat.?pull|pulldown|\brücken|\bruecken|\bback\b|kreuzheben|deadlift|hyperext/i,"Rücken"],
+  [/schulter|shoulder|military|overhead|seitheb|lateral|front.?raise|arnold|face.?pull|nacken/i,"Schultern"],
+  [/^(?!.*(leg.?curl|beinbeuger)).*(curl|bizeps|biceps|hammer)/i,"Bizeps"],
+  [/trizeps|triceps|dips|french|skull|push.?down|kickback|close.?grip|enges bank/i,"Trizeps"],
+  [/unterarm|forearm|wrist|handgelenk/i,"Unterarme"],
+  [/bauch|\babs\b|crunch|plank|sit.?up|leg.?raise|beinheben|russian|ab.?wheel/i,"Bauch"],
+  [/kniebeug|squat|\bbein|beinpresse|\bleg|ausfall|lunge|deadlift|kreuzheben|step.?up|hack/i,"Beine"],
+  [/hip.?thrust|glute|gesäss|gesaess|\bpo\b|abduktor|abductor/i,"Po"],
+  [/wade|calf|calves/i,"Waden"],
+  [/burpee|ganzk|full.?body|clean|snatch|thruster/i,"Ganzkörper"],
+  [/laufen|jogg|\brun|radfahr|fahrrad|\bvelo|spinning|cardio|ergometer|rower|seilspring|schwimm|swim|hiit/i,"Cardio"]];
+const autoMg=name=>MGS.filter(m=>MG_RULES.some(([re,g])=>g===m&&re.test(name)));
+const mgOf=e=>e.mg&&e.mg.length?e.mg:autoMg(e.name);
+const mgText=list=>{const set=new Set(list.flatMap(mgOf));const t=MGS.filter(m=>set.has(m)).join("/");return t||list.map(e=>e.name).join(", ")};
+const mgChips=(pre,sel)=>MGS.map((m,i)=>`<label class="dc"><input type="checkbox" name="m" value="${m}" id="${pre}-${i}"${sel.includes(m)?" checked":""}><span>${m}</span></label>`).join("");
 const normW=x=>String(x||"").replace(",",".").replace(/[^0-9.]/g,"").slice(0,7),normR=x=>String(x||"").replace(/[^0-9]/g,"").slice(0,4);
 const cleanFit=v=>{
   const out={ex:[],log:{}};
@@ -1291,13 +1332,13 @@ function fxCard(e,k){
   const lastTxt=last?last.l.filter(s=>s.w||s.r).map(s=>`${s.w||"–"} kg × ${s.r||"–"}`).join(" · "):"";
   return `<article class="fx" data-fx="${e.id}"><div class="fm">${fxMedia(e)}</div><p class="fcap">${fxCap(e)}</p><div class="fb">`
    +`<div class="fh"><h3>${esc(e.name)}</h3><span class="fz${dn===rows.length?" all":""}">${dn}/${rows.length}</span></div>`
-   +`<p class="fmeta">${e.sets} × ${esc(e.reps||"–")} Wdh. · ${dayList(e.days)}</p>`
+   +`<p class="fmeta">${e.sets} × ${esc(e.reps||"–")} Wdh. · ${dayList(e.days)}${e.mg.length?" · "+e.mg.join("/"):""}</p>`
    +(last?`<p class="flast">Letztes Mal, ${dayLabel(last.k)}: ${esc(lastTxt)}</p>`:"")
    +`<div class="sets">${rows.map((s,i)=>setRow(e,i,s,last&&last.l[i])).join("")}</div>`
    +`<button type="button" class="addset" data-addset="1">+ Satz hinzufügen</button>`
    +`<details class="fe"><summary>Übung bearbeiten</summary><form class="fef" data-edit="${e.id}" novalidate>`
    +`<label class="fl wide"><span>Name</span><input type="text" name="name" id="${p}-n" value="${esc(e.name)}" maxlength="80"></label>`
-   +`<fieldset class="days"><legend>Wochentage</legend>${dayChips(p+"-d",e.days)}</fieldset>`
+   +`<fieldset class="days"><legend>Wochentage</legend>${dayChips(p+"-d",e.days)}</fieldset><fieldset class="days"><legend>Muskelgruppen</legend>${mgChips(p+"-m",e.mg)}</fieldset>`
    +`<label class="fl"><span>Sätze</span><input type="number" name="sets" id="${p}-s" min="1" max="20" value="${e.sets}"></label>`
    +`<label class="fl"><span>Ziel-Wdh.</span><input type="text" name="reps" id="${p}-r" value="${esc(e.reps)}" maxlength="12"></label>`
    +`<label class="fl wide"><span>Eigene Bild-, GIF- oder MP4-URL</span><input type="url" name="media" id="${p}-u" value="${esc(e.media)}" maxlength="1000" placeholder="https://…"></label>`
@@ -1420,7 +1461,8 @@ fxl.addEventListener("submit",ev=>{
   if(!(sets>=1&&sets<=20))return say("Sätze: bitte eine Zahl von 1 bis 20.",true);
   if(url&&!cleanUrl(url))return say("Die URL muss mit https:// oder http:// beginnen.",true);
   const renamed=name!==e.name;
-  Object.assign(e,{name,days,sets,reps,media:cleanUrl(url)});
+  const mgSel=[...f.querySelectorAll('input[name="m"]:checked')].map(i=>i.value);
+  Object.assign(e,{name,days,sets,reps,media:cleanUrl(url),mg:mgSel.length?mgSel:autoMg(name)});
   if(renamed&&!e.media)e.w=null;
   saveFit();renderFit();toast(`Gespeichert: ${name}`);
 });
@@ -1429,7 +1471,7 @@ const ffp=$("ffp"),ffo=$("ff-open");
 function setFf(open){
   ffp.hidden=!open;ffo.setAttribute("aria-expanded",String(open));ffo.classList.toggle("on",open);
   const l=open?"Formular schliessen":"Übung hinzufügen";ffo.setAttribute("aria-label",l);ffo.title=l;
-  if(open){$("ff-d").innerHTML=`<legend>Wochentage</legend>`+dayChips("ffd",[dateOf(FD).getDay()]);$("ff-n").focus()}
+  if(open){$("ff-d").innerHTML=`<legend>Wochentage</legend>`+dayChips("ffd",[dateOf(FD).getDay()]);$("ff-m").innerHTML=`<legend>Muskelgruppen (optional, sonst automatisch erkannt)</legend>`+mgChips("ffm",[]);$("ff-n").focus()}
 }
 ffo.addEventListener("click",()=>setFf(ffp.hidden));
 ffp.addEventListener("keydown",e=>{if(e.key==="Escape"){setFf(false);ffo.focus()}});
@@ -1442,7 +1484,8 @@ $("ff").addEventListener("submit",ev=>{
   if(!days.length){say("Bitte mindestens einen Wochentag wählen.",true);return}
   if(!(sets>=1&&sets<=20)){say("Sätze: bitte eine Zahl von 1 bis 20.",true);$("ff-s").focus();return}
   if(url&&!cleanUrl(url)){say("Die URL muss mit https:// oder http:// beginnen.",true);$("ff-u").focus();return}
-  fit.ex.push({id:rid("f"),name,days,sets,reps,media:cleanUrl(url),w:null,t:Date.now()});
+  const mgSel=[...$("ff-m").querySelectorAll("input:checked")].map(i=>i.value);
+  fit.ex.push({id:rid("f"),name,days,sets,reps,media:cleanUrl(url),mg:mgSel.length?mgSel:autoMg(name),w:null,t:Date.now()});
   saveFit();renderFit();
   $("ff-n").value="";$("ff-u").value="";$("ff-n").focus();
   say(`Hinzugefügt: ${name} (${dayList(days)}).`);
@@ -1453,7 +1496,19 @@ let DL=null;
 const getDL=async()=>{if(DL||!HOSTED)return DL;try{DL=await Promise.race([window.claude.use("downloads"),new Promise(r=>setTimeout(()=>r(null),4000))])}catch(x){DL=null}return DL};
 getDL();
 const dxMsg=(m,err)=>cfMsg("dx-msg",m,err);
-const backup=()=>{const n=new Date();return {format:"lernplan-sicherung",version:1,exportiert:`${fmt(n)} ${hm(n)}`,daten:{abgehakt:done,eigeneLernpunkte:custom,kalender:cal,fitness:fit}}};
+/* Übersicht pro Tag (gestern bis in 45 Tagen) für die Mitteilungen der Supabase-Funktion */
+function buildAgenda(){
+  const out={};
+  for(let i=-1;i<=45;i++){
+    const k=addDay(TK,i),o={},d=byKey[k];
+    if(d&&d.items.length)o.l=d.items.map(it=>[it.id,it.text]);
+    const pl=calDay(k);if(pl.length)o.p=pl.map(x=>[x.id,x.e.t,(!x.e.st||k>x.e.sd)?"":x.e.st]);
+    const ex=exFor(k);if(ex.length)o.f={m:mgText(ex),ex:ex.map(e=>[e.id,e.sets])};
+    if(Object.keys(o).length)out[k]=o;
+  }
+  return out;
+}
+const backup=()=>{const n=new Date();return {format:"lernplan-sicherung",version:1,exportiert:`${fmt(n)} ${hm(n)}`,daten:{abgehakt:done,eigeneLernpunkte:custom,kalender:cal,fitness:fit,agenda:buildAgenda()}}};
 $("dx-exp").addEventListener("click",async()=>{
   const name=`Lernplan-Sicherung-${TK}.json`,data=JSON.stringify(backup(),null,2);
   const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
@@ -1617,6 +1672,7 @@ function renderSync(){
   const state=syBusy?"Gleiche ab …":SY.last?`Zuletzt abgeglichen: ${fmtTs(SY.last)}.`:"Noch nicht abgeglichen.";
   $("sy-who").innerHTML=`<span class="sok" aria-hidden="true"></span>${esc(`Verbunden als ${SY.email||"Konto"}. ${state}${SY.dirty&&!syBusy?" Änderungen werden übertragen …":""}`)}`;
   $("st").textContent=`Abgleich aktiv · ${syBusy?"gleicht ab …":SY.last?"zuletzt "+fmtTs(SY.last):"noch nicht abgeglichen"}`;
+  renderPush();
   if(syConflict)$("sy-ct").textContent=syConflict.first
     ?`In Supabase liegt schon ein Stand vom ${fmtTs(syConflict.row.geaendert)}, und auf diesem Gerät sind ebenfalls Daten. Welchen Stand willst du behalten? Der andere wird ersetzt.`
     :`Auf einem anderen Gerät wurde der Stand geändert (${fmtTs(syConflict.row.geaendert)}), während es hier Änderungen gab, die noch nicht übertragen waren. Welchen Stand willst du behalten?`;
@@ -1634,7 +1690,7 @@ $("sy-f").addEventListener("submit",async ev=>{
   finally{$("sy-go").disabled=false;renderSync()}
 });
 $("sy-now").addEventListener("click",()=>{syMsg("");syncNow()});
-$("sy-open").addEventListener("click",()=>{const open=$("syn").hidden;setSy(open);if(open)$("syn").scrollIntoView({behavior:"auto",block:"start"})});
+$("sy-open").addEventListener("click",()=>{const open=$("syn").hidden;setSy(open);if(open){renderPush();$("syn").scrollIntoView({behavior:"auto",block:"start"})}});
 $("syn").addEventListener("keydown",e=>{if(e.key==="Escape"){setSy(false);$("sy-open").focus()}});
 $("sy-out").addEventListener("click",async()=>{
   const at=SY.at;SY.rt="";SY.at="";SY.base=null;SY.dirty=false;syConflict=null;saveSY();
@@ -1654,9 +1710,126 @@ document.addEventListener("visibilitychange",()=>{
 });
 window.addEventListener("online",()=>{if(syncOn())syncNow()});
 
+/* ===== Mitteilungen (Web-Push über die Supabase-Funktion «lernplan-push») ===== */
+var swReg=null,puVapidLoading=false,puSynced=false;
+const isIOS=()=>/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const isStandalone=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+const puMsg=(m,err)=>cfMsg("pu-st",m,err);
+const fnPath="/functions/v1/lernplan-push";
+const keyBytes=b=>{const s=b.replace(/-/g,"+").replace(/_/g,"/");const r=atob(s+"=".repeat((4-s.length%4)%4));return Uint8Array.from(r,c=>c.charCodeAt(0))};
+function pushSupport(){
+  if(!/^https?:$/.test(location.protocol)||!document.querySelector('link[rel="manifest"]'))return "Mitteilungen gibt es nur in der Web-App (GitHub-Pages-Adresse), nicht in dieser Datei.";
+  if(isIOS()&&!isStandalone())return "Öffne die App über das Symbol auf dem Home-Bildschirm. Nur dort erlaubt iOS Mitteilungen (ab iOS 16.4).";
+  if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window))return "Dieser Browser unterstützt keine Mitteilungen.";
+  return "";
+}
+async function loadVapid(){
+  if(SY.vapid||puVapidLoading)return;
+  puVapidLoading=true;
+  try{
+    const r=await fetch(SY.url+fnPath+"?vapid=1",{headers:{apikey:SY.key}});
+    const j=await r.json().catch(()=>({}));
+    if(r.ok&&j.publicKey){SY.vapid=j.publicKey;saveSY()}
+    else puMsg("Die Supabase-Funktion «lernplan-push» ist noch nicht eingerichtet. Siehe «Einrichtung in Supabase».",true);
+  }catch(e){puMsg("Die Supabase-Funktion «lernplan-push» ist nicht erreichbar. Siehe «Einrichtung in Supabase».",true)}
+  finally{puVapidLoading=false;renderPush()}
+}
+async function savePushSub(sub){
+  const j=sub.toJSON();
+  await api("POST","/rest/v1/lernplan_push_abos",{endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,user_id:SY.uid},{Prefer:"resolution=merge-duplicates,return=minimal"});
+}
+async function renderPush(){
+  const box=$("pu");if(!box)return;
+  if(HOSTED||!syncOn()){box.hidden=true;return}
+  box.hidden=false;
+  const on=$("pu-on"),off=$("pu-off"),test=$("pu-test"),why=pushSupport();
+  if(why){on.hidden=off.hidden=test.hidden=true;puMsg(why);return}
+  if(!SY.vapid){on.hidden=off.hidden=test.hidden=true;loadVapid();return}
+  if(Notification.permission==="denied"){on.hidden=off.hidden=test.hidden=true;puMsg(isIOS()?"Mitteilungen sind für die App ausgeschaltet. Einschalten unter iPhone-Einstellungen → Mitteilungen → Lernplan.":"Mitteilungen sind für diese Seite im Browser blockiert. Erlaube sie in den Website-Einstellungen des Browsers.",true);return}
+  if(!swReg){on.hidden=off.hidden=test.hidden=true;puMsg("Die App startet noch … bitte kurz warten.");return}
+  let sub=null;try{sub=await swReg.pushManager.getSubscription()}catch(x){}
+  on.hidden=!!sub;off.hidden=!sub;test.hidden=!sub;
+  if(sub){
+    if(!$("pu-st").classList.contains("err")&&!$("pu-st").textContent)puMsg("Mitteilungen sind auf diesem Gerät eingeschaltet.");
+    if(!puSynced){puSynced=true;savePushSub(sub).catch(()=>{})}
+  }else if(!$("pu-st").classList.contains("err"))puMsg("Mitteilungen sind auf diesem Gerät aus.");
+}
+$("pu-on").addEventListener("click",async()=>{
+  if(!swReg||!SY.vapid){puMsg("Noch nicht bereit. Bitte einen Moment warten und nochmals tippen.",true);return}
+  let sub;
+  try{sub=await swReg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:keyBytes(SY.vapid)})}
+  catch(e){puMsg(Notification.permission==="denied"?(isIOS()?"Mitteilungen wurden nicht erlaubt. Einschalten unter iPhone-Einstellungen → Mitteilungen → Lernplan.":"Mitteilungen wurden im Browser nicht erlaubt."):"Einschalten hat nicht geklappt: "+(e&&e.message||e),true);renderPush();return}
+  try{await savePushSub(sub);puSynced=true;puMsg("Mitteilungen sind eingeschaltet. Tippe auf «Test senden», um es auszuprobieren.")}
+  catch(e){puMsg(e&&e.status===404?"Die Tabelle für Mitteilungen fehlt. Führe das SQL für Mitteilungen in Supabase aus.":netFail(e),true)}
+  renderPush();
+});
+$("pu-off").addEventListener("click",async()=>{
+  try{const s=swReg&&await swReg.pushManager.getSubscription();if(s){try{await api("DELETE","/rest/v1/lernplan_push_abos?endpoint=eq."+encodeURIComponent(s.endpoint))}catch(x){}await s.unsubscribe()}puMsg("Mitteilungen sind auf diesem Gerät aus.")}
+  catch(e){puMsg("Ausschalten hat nicht geklappt: "+(e&&e.message||e),true)}
+  renderPush();
+});
+$("pu-test").addEventListener("click",async()=>{
+  puMsg("Sende Test …");
+  try{const r=await api("POST",fnPath,{action:"test"});puMsg(r&&r.gesendet?`Test gesendet an ${r.gesendet} ${r.gesendet===1?"Gerät":"Geräte"}. Die Mitteilung sollte gleich erscheinen.`:`Kein Test gesendet${r&&r.fehler&&r.fehler.length?" ("+r.fehler.join(", ")+")":""}.`,!(r&&r.gesendet))}
+  catch(e){puMsg(e&&e.status===404?"Die Supabase-Funktion «lernplan-push» fehlt. Siehe «Einrichtung in Supabase».":netFail(e),true)}
+});
+const pushSql=()=>`-- Lernplan: Mitteilungen (Web-Push) – im SQL Editor von Supabase ausführen
+create extension if not exists pg_cron;
+create extension if not exists pg_net;
+create table if not exists public.lernplan_push_abos (
+  endpoint text primary key,
+  user_id  uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  p256dh   text not null,
+  auth     text not null,
+  erstellt timestamptz not null default now()
+);
+alter table public.lernplan_push_abos enable row level security;
+drop policy if exists "Eigene Abos lesen" on public.lernplan_push_abos;
+drop policy if exists "Eigene Abos anlegen" on public.lernplan_push_abos;
+drop policy if exists "Eigene Abos aendern" on public.lernplan_push_abos;
+drop policy if exists "Eigene Abos loeschen" on public.lernplan_push_abos;
+create policy "Eigene Abos lesen" on public.lernplan_push_abos for select to authenticated using ((select auth.uid()) = user_id);
+create policy "Eigene Abos anlegen" on public.lernplan_push_abos for insert to authenticated with check ((select auth.uid()) = user_id);
+create policy "Eigene Abos aendern" on public.lernplan_push_abos for update to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+create policy "Eigene Abos loeschen" on public.lernplan_push_abos for delete to authenticated using ((select auth.uid()) = user_id);
+revoke all on public.lernplan_push_abos from anon;
+grant select, insert, update, delete on public.lernplan_push_abos to authenticated;
+create table if not exists public.lernplan_push_config (k text primary key, v text not null);
+alter table public.lernplan_push_config enable row level security;
+revoke all on public.lernplan_push_config from anon, authenticated;
+create table if not exists public.lernplan_push_log (
+  user_id uuid not null, art text not null, tag date not null,
+  gesendet timestamptz not null default now(), primary key (user_id, art, tag)
+);
+alter table public.lernplan_push_log enable row level security;
+revoke all on public.lernplan_push_log from anon, authenticated;
+insert into public.lernplan_push_config (k, v)
+values ('cron_token', replace(gen_random_uuid()::text, '-', '') || replace(gen_random_uuid()::text, '-', ''))
+on conflict (k) do nothing;
+select cron.schedule(
+  'lernplan-push',
+  '*/5 * * * *',
+  $$
+  select net.http_post(
+    url := '${SY.url}/functions/v1/lernplan-push',
+    headers := jsonb_build_object('Content-Type', 'application/json',
+      'x-cron-token', (select v from public.lernplan_push_config where k = 'cron_token')),
+    body := '{"action":"cron"}'::jsonb,
+    timeout_milliseconds := 20000
+  );
+  $$
+);
+`;
+$("pu-sql").addEventListener("click",async()=>{
+  const t=pushSql(),ta=$("pu-sqlt");
+  ta.value=t;
+  try{await navigator.clipboard.writeText(t);puMsg("SQL kopiert. In Supabase im «SQL Editor» einfügen und «Run» tippen.")}
+  catch(x){ta.hidden=false;ta.focus();ta.select();puMsg("Kopieren ging nicht automatisch: Text im Feld markieren und kopieren.",true)}
+});
+
 /* Eigene Web-App: Offline-Modus und dauerhafter Speicher (nicht in Claude, nicht als lokale Datei) */
 if(!HOSTED&&/^https?:$/.test(location.protocol)&&document.querySelector('link[rel="manifest"]')){
-  if("serviceWorker" in navigator){const reg=()=>navigator.serviceWorker.register("sw.js").catch(()=>{});if(document.readyState==="complete")reg();else window.addEventListener("load",reg)}
+  if("serviceWorker" in navigator){const reg=()=>navigator.serviceWorker.register("sw.js").then(r=>{swReg=r;renderPush()}).catch(()=>{});if(document.readyState==="complete")reg();else window.addEventListener("load",reg);navigator.serviceWorker.ready.then(r=>{swReg=r;renderPush()}).catch(()=>{})}
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(x){}
 }
 renderAll();
