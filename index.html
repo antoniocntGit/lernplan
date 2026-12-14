@@ -1627,9 +1627,12 @@ async function api(method,path,body,extra){
 }
 const rowPath=()=>`/rest/v1/lernplan_daten?user_id=eq.${encodeURIComponent(SY.uid)}`;
 const getRow=async()=>{syLastPull=Date.now();const l=await api("GET",rowPath()+"&select=daten,version,geaendert");return l&&l[0]||null};
-const patchRow=v=>api("PATCH",rowPath()+`&version=eq.${v}`,{daten:backup()},{Prefer:"return=representation"});
+var syPushAg="";
+const canon=o=>Array.isArray(o)?"["+o.map(canon).join(",")+"]":o&&typeof o==="object"?"{"+Object.keys(o).sort().map(k=>JSON.stringify(k)+":"+canon(o[k])).join(",")+"}":JSON.stringify(o===undefined?null:o);
+const payload=()=>{const b=backup();syPushAg=canon(b.daten.agenda);return b};
+const patchRow=v=>api("PATCH",rowPath()+`&version=eq.${v}`,{daten:payload()},{Prefer:"return=representation"});
 const localEmpty=()=>!Object.keys(done).length&&!custom.length&&!Object.keys(cal).length&&!fit.ex.length&&!Object.keys(fit.log).length;
-function synced(row,msg){SY.base=row.version;SY.dirty=false;SY.last=Date.now();saveSY();if(msg)syMsg(msg)}
+function synced(row,msg){SY.base=row.version;SY.dirty=false;SY.last=Date.now();SY.agSig=row.daten&&row.daten.daten?canon(row.daten.daten.agenda||null):syPushAg;saveSY();if(msg)syMsg(msg)}
 function applyRemote(row){
   const o=parseBackup(row.daten);
   if(!o){syMsg("Die Daten in Supabase sind nicht lesbar und wurden nicht übernommen.",true);return}
@@ -1644,7 +1647,7 @@ async function syncNow(){
     if(SY.dirty&&SY.base!=null){const r=await patchRow(SY.base);if(r&&r.length){synced(r[0]);return}}
     const row=await getRow();
     if(!row){
-      try{const r=await api("POST","/rest/v1/lernplan_daten",{user_id:SY.uid,daten:backup()},{Prefer:"return=representation"});synced(r[0],"Deine Daten liegen jetzt auch in Supabase.");return}
+      try{const r=await api("POST","/rest/v1/lernplan_daten",{user_id:SY.uid,daten:payload()},{Prefer:"return=representation"});synced(r[0],"Deine Daten liegen jetzt auch in Supabase.");return}
       catch(e){if(e.status!==409)throw e;syAgain=true;return}
     }
     if(SY.base!=null&&row.version===SY.base){
@@ -1655,12 +1658,18 @@ async function syncNow(){
     if(SY.base!=null&&SY.dirty){syConflict={row,first:false};return}
     applyRemote(row);
   }catch(e){syMsg(netFail(e),true)}
-  finally{syBusy=false;renderSync();if(syAgain&&syncOn()){syAgain=false;setTimeout(syncNow,300)}}
+  finally{syBusy=false;renderSync();if(syAgain&&syncOn()){syAgain=false;setTimeout(syncNow,300)}else agendaCheck()}
 }
 function setSy(open){
   const sec=$("syn"),b=$("sy-open");
   sec.hidden=!open;b.classList.toggle("on",open);b.setAttribute("aria-expanded",String(open));
   const l=open?"Abgleich schliessen":"Geräte abgleichen";b.setAttribute("aria-label",l);b.title=l;
+}
+/* Mitteilungen brauchen eine aktuelle Tagesübersicht in Supabase: fehlt sie oder ist sie veraltet
+   (z. B. nach Datumswechsel oder nach Übernahme eines älteren Stands), wird sie hochgeladen. */
+function agendaCheck(){
+  if(!syncOn()||syConflict||SY.dirty||syBusy)return;
+  if(canon(buildAgenda())!==SY.agSig)markDirty();
 }
 function renderSync(){
   const f=$("sy-f"),on=$("sy-on"),c=$("sy-c");
@@ -1803,6 +1812,10 @@ create table if not exists public.lernplan_push_log (
 );
 alter table public.lernplan_push_log enable row level security;
 revoke all on public.lernplan_push_log from anon, authenticated;
+grant select, insert, update, delete on public.lernplan_push_config to service_role;
+grant select, insert, update, delete on public.lernplan_push_log to service_role;
+grant select, insert, update, delete on public.lernplan_push_abos to service_role;
+grant select on public.lernplan_daten to service_role;
 insert into public.lernplan_push_config (k, v)
 values ('cron_token', replace(gen_random_uuid()::text, '-', '') || replace(gen_random_uuid()::text, '-', ''))
 on conflict (k) do nothing;
