@@ -1,6 +1,6 @@
 /* Lernplan – Service Worker für den Offline-Modus.
    Bei jeder neuen Version der Seite CACHE hochzählen (z. B. lernplan-v2). */
-const CACHE = "lernplan-v1";
+const CACHE = "lernplan-v2";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./apple-touch-icon.png", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", e => {
@@ -36,5 +36,26 @@ self.addEventListener("fetch", e => {
       return res;
     }).catch(() => m);
     return m || net;
+  }));
+});
+
+/* Mitteilungen: Push von der Supabase-Funktion «lernplan-push» anzeigen */
+self.addEventListener("push", e => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (_) { d = { title: "Lernplan", body: e.data ? e.data.text() : "" }; }
+  e.waitUntil(self.registration.showNotification(d.title || "Lernplan", {
+    body: d.body || "",
+    icon: "icon-192.png",
+    badge: "icon-192.png",
+    tag: d.tag || "lernplan",
+    data: { url: d.url || "./#lernplan" },
+  }));
+});
+self.addEventListener("notificationclick", e => {
+  e.notification.close();
+  const url = new URL((e.notification.data && e.notification.data.url) || "./", self.registration.scope).href;
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(list => {
+    for (const c of list) { if ("focus" in c) { c.navigate && c.navigate(url).catch(() => {}); return c.focus(); } }
+    return self.clients.openWindow ? self.clients.openWindow(url) : undefined;
   }));
 });
