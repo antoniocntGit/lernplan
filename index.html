@@ -230,6 +230,10 @@ h2{font-size:clamp(24px,3vw,32px);margin:0 0 16px}
 @keyframes fl{from{background:color-mix(in srgb,var(--red) 24%,transparent)}to{background:transparent}}
 .ft{border-top:1px solid var(--line)}
 .ft p{margin:0;color:var(--mute);font-size:14px}
+.fti{display:flex;align-items:center;gap:8px}
+.fti .addb{margin-left:-10px}
+.syt.on span{transform:none;background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.syt[hidden]{display:none}
 </style>
 <section class="band">
   <div class="w">
@@ -508,6 +512,15 @@ h2{font-size:clamp(24px,3vw,32px);margin:0 0 16px}
 #dx-msg:empty{display:none}
 @media(max-width:700px){.dxi{grid-template-columns:minmax(0,1fr)}}
 </style>
+<section class="band dx" aria-label="Daten sichern">
+  <div class="w dxi">
+    <div><h2>Daten sichern</h2><p class="note">Exportiert Lernplan, Kalender und Fitness als eine JSON-Datei. Mit «JSON importieren» stellst du eine Sicherung wieder her.</p></div>
+    <div class="dxb"><button type="button" class="btn" id="dx-exp">Als JSON exportieren</button><label class="btn ghost fileb"><input type="file" id="dx-imp" accept=".json,application/json">JSON importieren</label></div>
+    <div class="dxc" id="dx-confirm" hidden><p id="dx-ct"></p><button type="button" class="btn" id="dx-ok">Wiederherstellen</button><button type="button" class="btn ghost" id="dx-no">Abbrechen</button></div>
+    <p id="dx-msg" class="fmsg" aria-live="polite"></p>
+  </div>
+</section>
+
 <style>
 .syn{border-top:1px solid var(--line)}
 .syi{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:14px 40px;align-items:start}
@@ -521,11 +534,11 @@ h2{font-size:clamp(24px,3vw,32px);margin:0 0 16px}
 .syo p{margin:0 0 10px}
 .syc{margin-top:12px;background:color-mix(in srgb,var(--fit) 14%,var(--bg));border-radius:6px;padding:14px 16px;display:grid;gap:10px}
 .syc p{margin:0}
-.syf[hidden],.syo[hidden],.syc[hidden]{display:none}
+.syf[hidden],.syo[hidden],.syc[hidden],.syn[hidden]{display:none}
 .sok{display:inline-block;width:9px;height:9px;border-radius:50%;background:#1f9d55;margin-right:6px;vertical-align:1px}
 #sy-msg:empty{display:none}
 </style>
-<section class="band syn" id="syn" aria-label="Geräte abgleichen">
+<section class="band syn" id="syn" aria-label="Geräte abgleichen" hidden>
   <div class="w syi">
     <div><h2>Geräte abgleichen</h2><p class="note" id="sy-intro">Mit Supabase sind Lernplan, Kalender und Fitness auf iPhone und Laptop gleich. Melde dich auf beiden Geräten mit demselben Konto an.</p></div>
     <div>
@@ -542,19 +555,10 @@ h2{font-size:clamp(24px,3vw,32px);margin:0 0 16px}
     </div>
   </div>
 </section>
-<section class="band dx" aria-label="Daten sichern">
-  <div class="w dxi">
-    <div><h2>Daten sichern</h2><p class="note">Exportiert Lernplan, Kalender und Fitness als eine JSON-Datei. Mit «JSON importieren» stellst du eine Sicherung wieder her.</p></div>
-    <div class="dxb"><button type="button" class="btn" id="dx-exp">Als JSON exportieren</button><label class="btn ghost fileb"><input type="file" id="dx-imp" accept=".json,application/json">JSON importieren</label></div>
-    <div class="dxc" id="dx-confirm" hidden><p id="dx-ct"></p><button type="button" class="btn" id="dx-ok">Wiederherstellen</button><button type="button" class="btn ghost" id="dx-no">Abbrechen</button></div>
-    <p id="dx-msg" class="fmsg" aria-live="polite"></p>
-  </div>
-</section>
-
 <div class="toast" id="toast" role="status" hidden><span id="toast-t"></span><button type="button" id="toast-u">Rückgängig</button></div>
 
 <footer class="band ft">
-  <div class="w"><p id="st">Gespeichert auf diesem Gerät. Tipp: Sichere deine Daten ab und zu unten mit «Als JSON exportieren».</p></div>
+  <div class="w fti"><button type="button" class="addb syt" id="sy-open" aria-expanded="false" aria-controls="syn" aria-label="Geräte abgleichen" title="Geräte abgleichen"><span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 10a7.5 7.5 0 0 1 13.4-3.6L20 8.5M19.5 14a7.5 7.5 0 0 1-13.4 3.6L4 15.5"/><path d="M20 4v4.5h-4.5M4 20v-4.5h4.5"/></svg></span></button><p id="st">Gespeichert auf diesem Gerät. Tipp: Sichere deine Daten ab und zu unten mit «Als JSON exportieren».</p></div>
 </footer>
 
 <style>
@@ -1515,7 +1519,7 @@ $("dx-no").addEventListener("click",()=>{pendingImp=null;$("dx-confirm").hidden=
 /* ===== Geräte abgleichen über Supabase (Auth + PostgREST, ohne Bibliothek) =====
    Tabelle public.lernplan_daten: eine Zeile pro Konto, Spalte daten = komplette Sicherung,
    version wird von einem Trigger bei jeder Änderung erhöht (Schutz vor Überschreiben). */
-var SY_READY=false,syBusy=false,syAgain=false,syConflict=null,syTimer=null,syApplying=false,syLastPull=0,syRefreshing=null;
+var syNeedLogin=false,SY_READY=false,syBusy=false,syAgain=false,syConflict=null,syTimer=null,syApplying=false,syLastPull=0,syRefreshing=null;
 var SY={};
 try{SY=JSON.parse(localStorage.getItem("lernplan-sync-v1"))||{}}catch(x){SY={}}
 const saveSY=()=>{try{localStorage.setItem("lernplan-sync-v1",JSON.stringify(SY))}catch(x){}};
@@ -1553,7 +1557,7 @@ function refreshToken(){
   if(syRefreshing)return syRefreshing;
   syRefreshing=(async()=>{
     try{setSession(await sbAuth("token?grant_type=refresh_token",{refresh_token:SY.rt}))}
-    catch(e){if(e.sb&&(e.status===400||e.status===401)){SY.rt="";SY.at="";saveSY();renderSync();const x=new Error("Die Anmeldung ist abgelaufen. Bitte melde dich neu an.");x.sb=true;throw x}throw e}
+    catch(e){if(e.sb&&(e.status===400||e.status===401)){SY.rt="";SY.at="";syNeedLogin=true;saveSY();renderSync();const x=new Error("Die Anmeldung ist abgelaufen. Bitte melde dich neu an.");x.sb=true;throw x}throw e}
   })().finally(()=>{syRefreshing=null});
   return syRefreshing;
 }
@@ -1598,15 +1602,21 @@ async function syncNow(){
   }catch(e){syMsg(netFail(e),true)}
   finally{syBusy=false;renderSync();if(syAgain&&syncOn()){syAgain=false;setTimeout(syncNow,300)}}
 }
+function setSy(open){
+  const sec=$("syn"),b=$("sy-open");
+  sec.hidden=!open;b.classList.toggle("on",open);b.setAttribute("aria-expanded",String(open));
+  const l=open?"Abgleich schliessen":"Geräte abgleichen";b.setAttribute("aria-label",l);b.title=l;
+}
 function renderSync(){
   const f=$("sy-f"),on=$("sy-on"),c=$("sy-c");
-  if(HOSTED){f.hidden=true;on.hidden=true;c.hidden=true;$("sy-intro").textContent="In der Version in Claude ist der Abgleich über Supabase gesperrt. Nutze dafür die Web-App oder die HTML-Datei.";return}
+  if(HOSTED){$("sy-open").hidden=true;$("syn").hidden=true;return}
+  if((syConflict||syNeedLogin)&&$("syn").hidden)setSy(true);
   const logged=syncOn();
   f.hidden=logged;on.hidden=!logged;c.hidden=!(logged&&syConflict);
   if(!logged){if(SY.url&&!$("sy-url").value)$("sy-url").value=SY.url;if(SY.key&&!$("sy-key").value)$("sy-key").value=SY.key;if(SY.email&&!$("sy-mail").value)$("sy-mail").value=SY.email;return}
   const state=syBusy?"Gleiche ab …":SY.last?`Zuletzt abgeglichen: ${fmtTs(SY.last)}.`:"Noch nicht abgeglichen.";
   $("sy-who").innerHTML=`<span class="sok" aria-hidden="true"></span>${esc(`Verbunden als ${SY.email||"Konto"}. ${state}${SY.dirty&&!syBusy?" Änderungen werden übertragen …":""}`)}`;
-  $("st").textContent=`Abgleich mit Supabase aktiv. ${state}`;
+  $("st").textContent=`Abgleich aktiv · ${syBusy?"gleicht ab …":SY.last?"zuletzt "+fmtTs(SY.last):"noch nicht abgeglichen"}`;
   if(syConflict)$("sy-ct").textContent=syConflict.first
     ?`In Supabase liegt schon ein Stand vom ${fmtTs(syConflict.row.geaendert)}, und auf diesem Gerät sind ebenfalls Daten. Welchen Stand willst du behalten? Der andere wird ersetzt.`
     :`Auf einem anderen Gerät wurde der Stand geändert (${fmtTs(syConflict.row.geaendert)}), während es hier Änderungen gab, die noch nicht übertragen waren. Welchen Stand willst du behalten?`;
@@ -1619,11 +1629,13 @@ $("sy-f").addEventListener("submit",async ev=>{
   if(!email||!pw){syMsg("Bitte E-Mail und Passwort eingeben.",true);return}
   $("sy-go").disabled=true;syMsg("Verbinde …");
   SY={url,key,email};
-  try{setSession(await sbAuth("token?grant_type=password",{email,password:pw}));SY.base=null;SY.dirty=false;SY.last=0;saveSY();$("sy-pw").value="";syMsg("Verbunden.");renderSync();await syncNow()}
+  try{setSession(await sbAuth("token?grant_type=password",{email,password:pw}));syNeedLogin=false;SY.base=null;SY.dirty=false;SY.last=0;saveSY();$("sy-pw").value="";syMsg("Verbunden.");renderSync();await syncNow()}
   catch(e){SY.rt="";SY.at="";saveSY();syMsg(netFail(e),true)}
   finally{$("sy-go").disabled=false;renderSync()}
 });
 $("sy-now").addEventListener("click",()=>{syMsg("");syncNow()});
+$("sy-open").addEventListener("click",()=>{const open=$("syn").hidden;setSy(open);if(open)$("syn").scrollIntoView({behavior:"auto",block:"start"})});
+$("syn").addEventListener("keydown",e=>{if(e.key==="Escape"){setSy(false);$("sy-open").focus()}});
 $("sy-out").addEventListener("click",async()=>{
   const at=SY.at;SY.rt="";SY.at="";SY.base=null;SY.dirty=false;syConflict=null;saveSY();
   $("st").textContent=MSG.local;syMsg("Abgemeldet. Deine Daten bleiben auf diesem Gerät.");renderSync();
