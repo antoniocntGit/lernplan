@@ -1,6 +1,6 @@
-/* Lernplan – Service Worker für den Offline-Modus.
+/* Optimus – Service Worker für den Offline-Modus.
    Bei jeder neuen Version der Seite CACHE hochzählen (z. B. lernplan-v2). */
-const CACHE = "lernplan-v3";
+const CACHE = "optimus-v5";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./apple-touch-icon.png", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", e => {
@@ -8,7 +8,7 @@ self.addEventListener("install", e => {
 });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys()
-    .then(ks => Promise.all(ks.filter(k => k.startsWith("lernplan-") && k !== CACHE).map(k => caches.delete(k))))
+    .then(ks => Promise.all(ks.filter(k => (k.startsWith("lernplan-") || k.startsWith("optimus-")) && k !== CACHE).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 self.addEventListener("fetch", e => {
@@ -42,8 +42,8 @@ self.addEventListener("fetch", e => {
 /* Mitteilungen: Push von der Supabase-Funktion «lernplan-push» anzeigen */
 self.addEventListener("push", e => {
   let d = {};
-  try { d = e.data ? e.data.json() : {}; } catch (_) { d = { title: "Lernplan", body: e.data ? e.data.text() : "" }; }
-  e.waitUntil(self.registration.showNotification(d.title || "Lernplan", {
+  try { d = e.data ? e.data.json() : {}; } catch (_) { d = { title: "Optimus", body: e.data ? e.data.text() : "" }; }
+  e.waitUntil(self.registration.showNotification(d.title || "Optimus", {
     body: d.body || "",
     icon: "icon-192.png",
     badge: "icon-192.png",
