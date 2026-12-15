@@ -1,7 +1,7 @@
 {
   "name": "Optimus",
   "short_name": "Optimus",
-  "description": "Optimus: Lernen, Kalender und Fitness für die Prüfungsphase",
+  "description": "Optimus: persönlicher Sekretär für Lernen, Aufgaben, Kalender und Fitness",
   "lang": "de-CH",
   "start_url": "./",
   "scope": "./",
@@ -31,6 +31,10 @@
     {
       "name": "Heute",
       "url": "./#heute"
+    },
+    {
+      "name": "Aufgaben",
+      "url": "./#aufgaben"
     },
     {
       "name": "Kalender",
