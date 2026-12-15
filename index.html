@@ -464,6 +464,16 @@ h2{font-size:clamp(24px,3vw,32px);margin:0 0 16px}
 @media(max-width:400px){.sr{grid-template-columns:3em minmax(0,1fr) minmax(0,1fr) 40px 28px;gap:6px}}
 .fem{grid-column:1/-1;background:var(--bg);border-radius:8px;padding:22px 24px;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}
 .fem p{margin:0;flex:1 1 16em;font-size:17px}
+.ftr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:-4px 0 16px;padding:10px 14px;border-radius:6px;background:var(--bg);border-left:5px solid var(--mute);font-size:15px}
+.ftr[hidden]{display:none}
+.ftr.ok{border-left-color:var(--fit)}
+.ftr.run{border-left-color:var(--fit);background:color-mix(in srgb,var(--fit) 12%,var(--bg))}
+.ftr p{margin:0;flex:1 1 18em}
+.ftr p small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+.ftr .btn{height:40px;font-size:14px}
+.ftr .lnk{height:40px;font-size:13px;color:var(--mute)}
+.ftr.nudge{outline:3px solid var(--fit);outline-offset:2px}
+.ck.lock{border-style:dashed;opacity:.45}
 </style>
 <header class="band hd fhd">
   <div class="w top">
@@ -493,6 +503,7 @@ h2{font-size:clamp(24px,3vw,32px);margin:0 0 16px}
   <div class="w">
     <div class="wk7" id="wk7" role="group" aria-label="Tag dieser Woche wählen"></div>
     <div class="fdh" id="fdh"></div>
+    <div class="ftr" id="ftr" hidden aria-live="polite"></div>
     <div class="fxl" id="fxl"></div>
   </div>
 </section>
@@ -574,7 +585,7 @@ h2{font-size:clamp(24px,3vw,32px);margin:0 0 16px}
         </div>
         <div class="pub" id="ap" hidden>
           <h3>App-Sperre</h3>
-          <p class="note">Instagram, Snapchat, TikTok, YouTube und Netflix öffnen sich erst, wenn alle Lernplan-Punkte von heute abgehakt sind. Beim Öffnen dieser Apps fragt ein iPhone-Kurzbefehl deinen persönlichen Status-Link ab.</p>
+          <p class="note">Instagram, Snapchat, TikTok, YouTube und Netflix öffnen sich erst, wenn alle Lernplan-Punkte von heute abgehakt sind und an Trainingstagen die Apple Watch ein Krafttraining gemeldet hat. Beim Öffnen dieser Apps fragt ein iPhone-Kurzbefehl deinen persönlichen Status-Link ab.</p>
           <p class="fmsg" id="ap-st"></p>
           <input type="text" class="pusql" id="ap-url" readonly hidden aria-label="Persönlicher Status-Link">
           <div class="syb"><button type="button" class="btn" id="ap-mk">Status-Link erstellen</button><button type="button" class="btn" id="ap-cp" hidden>Link kopieren</button><button type="button" class="btn ghost" id="ap-chk" hidden>Jetzt prüfen</button></div>
@@ -589,6 +600,17 @@ h2{font-size:clamp(24px,3vw,32px);margin:0 0 16px}
               <li>«Fertig». Beim Öffnen von Instagram & Co. springt das iPhone jetzt zum Home-Bildschirm und zeigt, was noch offen ist, bis alles abgehakt ist.</li>
             </ol>
             <p>Die Supabase-Funktion «lernplan-push» muss dafür die neue Version haben (index.ts aus der ZIP, einmal neu «Deploy»).</p>
+          </details>
+          <details class="ish" id="ap-w"><summary>Watch-Training melden (2 Automationen, einmalig)</summary>
+            <p>Die Apple Watch meldet Start und Ende jedes Krafttrainings. Ein Training zählt ab 15 Minuten. Erst dann lassen sich im Fitness-Dashboard Sätze abhaken, und an Trainingstagen zählt es für die App-Sperre. Gilt ab dem ersten gemeldeten Training.</p>
+            <div class="syb"><button type="button" class="btn" data-apcopy="start">Start-Link kopieren</button><button type="button" class="btn" data-apcopy="ende">Ende-Link kopieren</button></div>
+            <ol>
+              <li>«Start-Link kopieren» tippen.</li>
+              <li>App «Kurzbefehle» → «Automation» → «+» → «Apple Watch-Training». «Beginnt» wählen, bei «Trainingsart» Traditionelles Krafttraining, Funktionelles Krafttraining, Core-Training und HIIT anhaken, «Sofort ausführen» → «Weiter» → «Neue leere Automation».</li>
+              <li>Aktion «Inhalte von URL abrufen» hinzufügen, auf «URL» tippen, den Start-Link einsetzen → «Fertig».</li>
+              <li>Hier «Ende-Link kopieren» tippen und die zweite Automation genauso anlegen, aber mit «Endet» und dem Ende-Link.</li>
+            </ol>
+            <p>Das iPhone muss beim Training in der Nähe der Watch sein. Kein Watch-Training möglich? Im Fitness-Dashboard gibt es 1 Joker pro Woche (Mo–So).</p>
           </details>
         </div>
       </div>
@@ -1343,7 +1365,7 @@ function setRow(e,i,s,prev){
   return `<div class="sr${s.d?" on":""}" data-i="${i}"><span class="sl">Satz ${i+1}</span>`
    +`<label class="un"><input type="text" inputmode="decimal" id="${b}-w" data-f="w" value="${esc(s.w)}" placeholder="${esc(pw)}" maxlength="7" aria-label="Gewicht Satz ${i+1} in kg"><span>kg</span></label>`
    +`<label class="un"><input type="text" inputmode="numeric" id="${b}-r" data-f="r" value="${esc(s.r)}" placeholder="${esc(pr)}" maxlength="4" aria-label="Wiederholungen Satz ${i+1}"><span>Wdh.</span></label>`
-   +`<input type="checkbox" class="ck" id="${b}-d" data-f="d"${s.d?" checked":""} aria-label="Satz ${i+1} erledigt">`
+   +`<input type="checkbox" class="ck${!s.d&&trLocked(FD)?" lock":""}" id="${b}-d" data-f="d"${s.d?" checked":""} aria-label="Satz ${i+1} erledigt${!s.d&&trLocked(FD)?" (erst nach Watch-Training)":""}">`
    +(extra?`<button type="button" class="sdel" data-delset="${i}" aria-label="Satz ${i+1} entfernen" title="Satz entfernen">×</button>`:"<span></span>")+`</div>`;
 }
 function fxCard(e,k){
@@ -1381,7 +1403,7 @@ function renderFit(){
   $("fxl").innerHTML=l.length?l.map(e=>fxCard(e,FD)).join(""):`<div class="fem"><p>${fit.ex.length?`Für ${WDL[d.getDay()]} sind keine Übungen geplant.`:"Noch keine Übungen angelegt."}</p><button type="button" class="btn" data-ffopen="1">Übung anlegen</button></div>`;
   playIn($("fxl"));
   for(const e of l)if(!e.media&&!e.w&&!wBusy.has(e.id))wgerLookup(e.id);
-  renderFitHead();
+  renderFitHead();renderTr();
 }
 const cardEl=id=>document.querySelector(`.fx[data-fx="${id}"]`);
 function refreshCard(id){const el=cardEl(id),e=fit.ex.find(x=>x.id===id);if(!el||!e)return;const t=document.createElement("div");t.innerHTML=fxCard(e,FD);const n=t.firstElementChild;el.replaceWith(n);playIn(n)}
@@ -1445,6 +1467,7 @@ fxl.addEventListener("input",ev=>{
 fxl.addEventListener("change",ev=>{
   const t=ev.target;if(t.dataset.f!=="d")return;
   const e=exOf(t);if(!e)return;
+  if(t.checked&&trLocked(FD)){t.checked=false;trGate(t);return}
   const row=t.closest(".sr"),l=ensureLog(FD,e),s=l[+row.dataset.i];
   if(t.checked)for(const f of ["w","r"]){const inp=row.querySelector(`[data-f="${f}"]`);if(!inp.value&&/^\d+(\.\d+)?$/.test(inp.placeholder)){inp.value=inp.placeholder;s[f]=inp.placeholder}}
   s.d=t.checked;saveFit();row.classList.toggle("on",t.checked);
@@ -1868,8 +1891,17 @@ function renderSperre(){
   box.hidden=false;
   const u=apUrl(),f=$("ap-url");
   f.hidden=!u;if(f.value!==u)f.value=u;
-  $("ap-mk").hidden=!!u;$("ap-cp").hidden=$("ap-chk").hidden=!u;
+  $("ap-mk").hidden=!!u;$("ap-cp").hidden=$("ap-chk").hidden=!u;$("ap-w").hidden=!u;
+  if(u&&!trFirst){trFirst=true;trFetch()}
 }
+var trFirst=false;
+for(const b of document.querySelectorAll("[data-apcopy]"))b.addEventListener("click",async()=>{
+  const ev=b.dataset.apcopy,u=SY.sperre?SY.url+fnPath+"?training="+encodeURIComponent(SY.sperre)+"&ev="+ev:"";
+  if(!u)return;
+  const n=ev==="start"?"Start":"Ende";
+  try{await navigator.clipboard.writeText(u);apMsg(`${n}-Link kopiert. Jetzt in der Automation «${ev==="start"?"Beginnt":"Endet"}» einsetzen.`)}
+  catch(x){const f=$("ap-url");f.value=u;f.focus();f.select();apMsg(`Kopieren ging nicht automatisch: ${n}-Link steht jetzt im Feld oben, markieren und kopieren.`,true)}
+});
 $("ap-mk").addEventListener("click",async()=>{
   const b=$("ap-mk");b.disabled=true;apMsg("Erstelle Link …");
   try{
@@ -1892,10 +1924,80 @@ $("ap-chk").addEventListener("click",async()=>{
     if(SY.dirty){clearTimeout(syTimer);await syncNow()}
     const r=await fetch(apUrl(),{cache:"no-store"}),t=(await r.text()).trim();
     if(!r.ok)apMsg(r.status===400?"Die Supabase-Funktion «lernplan-push» ist noch die alte Version. Ersetze ihren Code durch die neue index.ts aus der ZIP und tippe «Deploy».":r.status===404?"Die Supabase-Funktion «lernplan-push» fehlt.":r.status===401?"Die Supabase-Funktion verlangt eine Anmeldung: In Supabase bei «lernplan-push» «Verify JWT» ausschalten.":`Supabase meldet einen Fehler (${r.status}).`,true);
-    else if(t==="frei")apMsg("Frei: Alle Lernplan-Punkte von heute sind erledigt. Die Apps öffnen sich normal.");
+    else if(t==="frei")apMsg("Frei: Alles von heute ist erledigt. Die Apps öffnen sich normal.");
     else apMsg((/^Noch \d+ offen/.test(t)?"Gesperrt. ":"")+t,!/^Noch \d+ offen/.test(t));
   }catch(e){apMsg("Die Supabase-Funktion ist nicht erreichbar. Prüfe die Internetverbindung.",true)}
 });
+
+/* ===== Watch-Training: Fitness-Sätze erst nach erkanntem Krafttraining (Stand aus der Supabase-Funktion) =====
+   Aktiv, sobald die Funktion für dieses Konto ein Training (oder einen Joker) gespeichert hat. Letzter Stand bleibt offline erhalten. */
+var TR=null,TR_READY=false,trBusy=null,trJokerArm=0,trNote="",trNoteT=null;
+const LSTR="lernplan-training-v1";
+try{TR=JSON.parse(localStorage.getItem(LSTR))||null}catch(x){TR=null}
+function trOn(){return TR_READY&&!HOSTED&&!!(TR&&TR.aktiv&&TR.uid===SY.uid)&&syncOn()}
+function trDay(k){return TR&&TR.tage?TR.tage[k]||null:null}
+function trLocked(k){return trOn()&&!trDay(k)}
+const trHm=iso=>{const d=new Date(iso);return isNaN(d)?"–":pad(d.getHours())+":"+pad(d.getMinutes())};
+function trSet(r){
+  const before=FD?trLocked(FD):false;
+  TR={aktiv:!!r.aktiv,mindest:r.mindest||15,tage:r.tage||{},start:r.start||null,letzte:r.letzte||null,jokerTag:r.jokerTag||null,jokerAb:r.jokerAb||"",uid:SY.uid,at:Date.now()};
+  try{localStorage.setItem(LSTR,JSON.stringify(TR))}catch(x){}
+  if(trLocked(FD)!==before)renderFit();else renderTr();
+}
+function trFetch(){
+  if(!TR_READY||HOSTED||!syncOn())return Promise.resolve();
+  if(!trBusy)trBusy=(async()=>{
+    try{const r=await api("POST",fnPath,{action:"training"});if(r&&typeof r.aktiv==="boolean")trSet(r)}
+    catch(e){/* alte Funktion (400) oder offline: letzten Stand behalten */}
+    finally{trBusy=null}
+  })();
+  return trBusy;
+}
+function trSay(m){trNote=m;clearTimeout(trNoteT);trNoteT=setTimeout(()=>{trNote="";renderTr()},9000);renderTr()}
+function renderTr(){
+  if(!TR_READY)return;
+  const box=$("ftr");if(!box)return;
+  if(!trOn()){box.hidden=true;box.innerHTML="";return}
+  const k=FD,d=trDay(k),today=k===TK,L=TR.letzte;
+  let cls="",h="";
+  if(d&&d.quelle==="watch"){cls="ok";h=`<p><b>Krafttraining erkannt</b> · ${d.min} Min (${trHm(d.von)}–${trHm(d.bis)})</p>`}
+  else if(d){cls="ok";h=`<p><b>Joker eingesetzt</b> · Fitness zählt ${today?"heute":"an diesem Tag"} als erledigt.</p>`}
+  else if(today&&TR.start){cls="run";h=`<p><b>Training läuft</b> seit ${trHm(TR.start)} · zählt ab ${TR.mindest} Min.<small>Sätze kannst du abhaken, sobald du das Training auf der Watch beendet hast.</small></p>`}
+  else if(k>TK)h=`<p>Sätze lassen sich erst nach dem Watch-Training abhaken.</p>`;
+  else if(!today)h=`<p>Kein Watch-Training erkannt.</p>`;
+  else{
+    const lt=L&&keyOf(new Date(L.zeit))===TK?(L.art==="kurz"?`Letztes Training zu kurz: ${L.min} Min.`:L.art==="ohne-start"?"Trainingsende ohne Start empfangen, Dauer unbekannt.":""):"";
+    h=`<p><b>Noch kein Krafttraining erkannt.</b> Sätze abhaken geht nach einem Watch-Training ab ${TR.mindest} Min.${lt?`<small>${esc(lt)}</small>`:""}</p>`;
+    if(exFor(k).length)h+=TR.jokerTag?`<p><small>Joker dieser Woche schon eingesetzt (${dayLabel(TR.jokerTag)}). Nächster ab ${TR.jokerAb?dayLabel(TR.jokerAb):"Montag"}.</small></p>`
+      :`<button type="button" class="btn ghost" data-joker="1">Joker einsetzen</button>`;
+  }
+  h+=`<button type="button" class="lnk" data-trr="1">Aktualisieren</button>`;
+  if(trNote)h+=`<p><small>${esc(trNote)}</small></p>`;
+  box.className="ftr"+(cls?" "+cls:"");box.innerHTML=h;box.hidden=false;
+}
+async function trGate(t){
+  const id=t.id;
+  trSay("Prüfe, ob die Watch ein Training gemeldet hat …");
+  await trFetch();
+  if(!trLocked(FD)){trNote="";const n=document.getElementById(id);if(n&&!n.checked){n.checked=true;n.dispatchEvent(new Event("change",{bubbles:true}))}renderTr();return}
+  trSay(TR&&TR.start?"Das Training läuft noch. Beende es zuerst auf der Watch.":`Noch kein Krafttraining ab ${TR?TR.mindest:15} Min erkannt.`);
+  const box=$("ftr");box.classList.add("nudge");setTimeout(()=>box.classList.remove("nudge"),900);
+  try{box.scrollIntoView({block:"nearest",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}catch(x){}
+}
+$("ftr").addEventListener("click",async ev=>{
+  const b=ev.target.closest("button");if(!b)return;
+  if(b.dataset.trr){b.disabled=true;await trFetch();trSay(navigator.onLine===false?"Offline: letzter bekannter Stand.":"Aktualisiert.");return}
+  if(b.dataset.joker){
+    if(Date.now()-trJokerArm>6000){trJokerArm=Date.now();b.textContent="Wirklich? Joker einsetzen";return}
+    trJokerArm=0;b.disabled=true;
+    try{const r=await api("POST",fnPath,{action:"joker"});trSet(r);trSay(r.msg||"")}
+    catch(e){trSay(e&&e.status===400?"Die Supabase-Funktion «lernplan-push» ist noch die alte Version.":netFail(e))}
+  }
+});
+for(const b of document.querySelectorAll(".swb"))b.addEventListener("click",()=>{if(b.dataset.v==="fitness")trFetch()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!$("v-fit").hidden)trFetch()});
+setInterval(()=>{if(!document.hidden&&!$("v-fit").hidden&&trOn()&&(TR.start||trLocked(TK)))trFetch()},60000);
+TR_READY=true;
 
 /* Eigene Web-App: Offline-Modus und dauerhafter Speicher (nicht in Claude, nicht als lokale Datei) */
 if(!HOSTED&&/^https?:$/.test(location.protocol)&&document.querySelector('link[rel="manifest"]')){
