@@ -544,6 +544,8 @@ fieldset:disabled .fr input{opacity:1;color:var(--ink)}
 .akt span{flex:1}
 .akt em{font-style:normal;font-weight:700;font-size:13px;white-space:nowrap}
 .akt.ok em{color:var(--green)}.akt.no em{color:var(--red)}
+.akt.all{background:none;padding:6px 0 0;font-weight:600}
+.kimeta{display:block;margin-top:8px;font-size:12px;color:var(--mute)}
 .typing{display:flex;gap:5px;padding:14px 16px}
 .typing i{width:7px;height:7px;border-radius:50%;background:var(--faint);animation:blink 1.2s infinite}
 .typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
@@ -816,7 +818,7 @@ window.__splashHide=go;s.addEventListener("click",go);setTimeout(go,rm?450:1250)
   <button type="button" class="grab" data-close aria-label="Schliessen"></button>
   <div class="shh"><span class="spark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 3.5l1.9 5.1 5.1 1.9-5.1 1.9L11 17.5l-1.9-5.1L4 10.5l5.1-1.9z"/><path d="M18.5 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></span><h2 id="sh-ki-t">Optimus fragen</h2><button type="button" class="lnk" id="ki-new">Neu</button><button type="button" class="lnk" data-close><b>Fertig</b></button></div>
   <div class="kilog" id="ki-log" aria-live="polite"></div>
-  <div class="kisug" id="ki-sug"><button type="button">Was steht heute an?</button><button type="button">Was ist überfällig?</button><button type="button">Wann habe ich diese Woche Zeit zum Lernen?</button><button type="button">Wie viel ist bis zur nächsten Prüfung offen?</button></div>
+  <div class="kisug" id="ki-sug"><button type="button">Was steht heute an?</button><button type="button">Was ist überfällig?</button><button type="button">Bin ich für die nächste Prüfung im Plan?</button><button type="button">Was bringt es, wenn ich heute vorarbeite?</button></div>
   <form class="kif" id="ki-f" autocomplete="off"><textarea id="ki-t" rows="1" maxlength="1000" placeholder="Frag oder plane etwas …" aria-label="Frage an Optimus" enterkeyhint="send"></textarea><button type="submit" id="ki-go" aria-label="Senden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></form>
   <p class="hint" id="ki-hint"></p>
 </div></div>
@@ -1079,7 +1081,7 @@ window.__splashHide=go;s.addEventListener("click",go);setTimeout(go,rm?450:1250)
       <p class="hint" id="st"></p>
     </div>
   </div>
-  <p class="ver">Optimus 2.3</p>
+  <p class="ver">Optimus 2.4</p>
 </div></div>
 
 <div class="toast" id="toast" role="status"><span id="toast-t"></span><button type="button" id="toast-u">Rückgängig</button></div>
@@ -3271,13 +3273,14 @@ async function fetchInbox(force){
 /* ===== Optimus fragen (KI über die Supabase-Funktion) ===== */
 var KIH=[],kiBusy=false;
 const kiFmt=s=>esc(s).replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/\n/g,"<br>");
+const modellName=m=>String(m||"").replace(/^gemini-/,"Gemini ").replace(/^claude-/,"Claude ").replace(/-flash-lite/," Flash-Lite").replace(/-flash/," Flash").replace(/-pro/," Pro").replace(/-haiku-/,"Haiku ").replace(/-sonnet-/,"Sonnet ").replace(/-(\d)-(\d)$/," $1.$2");
 function renderKi(){
   const log=$("ki-log");
   log.innerHTML=KIH.map((m,i)=>m.role==="user"?`<div class="kim u">${kiFmt(m.content)}</div>`
-    :`<div class="kim a${m.err?" err":""}">${kiFmt(m.content)}${(m.aktionen||[]).map((a,j)=>`<div class="akt${m.done[j]==="ok"?" ok":m.done[j]==="x"?" no":""}"><span>${esc(aktText(a))}</span>${m.done[j]?`<em>${m.done[j]==="x"?"Nicht möglich":"Übernommen"}</em>`:`<button type="button" class="btn sm" data-akt="${i}:${j}">Übernehmen</button>`}</div>`).join("")}</div>`).join("")
+    :`<div class="kim a${m.err?" err":""}">${kiFmt(m.content)}${(m.aktionen||[]).filter((a,j)=>!m.done[j]).length>1?`<div class="akt all"><span>${m.aktionen.filter((a,j)=>!m.done[j]).length} Vorschläge</span><button type="button" class="btn sm" data-aktall="${i}">Alle übernehmen</button></div>`:""}${(m.aktionen||[]).map((a,j)=>`<div class="akt${m.done[j]==="ok"?" ok":m.done[j]==="x"?" no":""}"><span>${esc(aktText(a))}</span>${m.done[j]?`<em>${m.done[j]==="x"?"Nicht möglich":"Übernommen"}</em>`:`<button type="button" class="btn sm" data-akt="${i}:${j}">Übernehmen</button>`}</div>`).join("")}${m.modell?`<small class="kimeta">${esc(modellName(m.modell))}${m.sek!=null?` · ${m.sek} s`:""}${m.hinweis?` · ${esc(m.hinweis)}`:""}</small>`:""}</div>`).join("")
     +(kiBusy?`<div class="kim a typing" aria-label="Optimus denkt nach"><i></i><i></i><i></i></div>`:"");
   $("ki-sug").hidden=KIH.length>0;
-  $("ki-hint").textContent=`Antworten kommen von ${ST&&ST.anbieter==="claude"?"Claude (Anthropic)":"Google Gemini"} über deine Supabase-Funktion. Mitgeschickt werden die Frage und deine Optimus-Einträge der nächsten zwei Wochen. Vorschläge werden erst mit «Übernehmen» eingetragen.${ST&&ST.anbieter==="claude"?" Jede Frage verbraucht etwas API-Guthaben.":""}`;
+  $("ki-hint").textContent=`Antworten kommen von ${ST&&ST.anbieter==="claude"?"Claude (Anthropic)":"Google Gemini"} über deine Supabase-Funktion. Mitgeschickt werden die Frage, deine aktuelle Lernphase sowie Aufgaben und Termine der nächsten zwei Wochen. Vorschläge werden erst mit «Übernehmen» eingetragen.${ST&&ST.anbieter==="claude"?" Jede Frage verbraucht etwas API-Guthaben.":""}`;
   $("ki-go").disabled=kiBusy;
   requestAnimationFrame(()=>{const sh=$("sh-ki").querySelector(".sh");sh.scrollTop=sh.scrollHeight});
 }
@@ -3289,7 +3292,7 @@ async function kiSend(q){
     if(SY.dirty){clearTimeout(syTimer);await syncNow()}
     const r=await api("POST",fnPath,{action:"frage",text:q,verlauf});
     if(!r||r.fehler)KIH.push({role:"assistant",content:(r&&r.fehler)||"Keine Antwort erhalten.",err:true});
-    else{const ak=Array.isArray(r.aktionen)?r.aktionen.filter(a=>a&&a.typ):[];KIH.push({role:"assistant",content:String(r.antwort||"Mein Vorschlag:"),aktionen:ak,done:ak.map(()=>"")})}
+    else{const ak=Array.isArray(r.aktionen)?r.aktionen.filter(a=>a&&a.typ):[];KIH.push({role:"assistant",content:String(r.antwort||"Mein Vorschlag:"),aktionen:ak,done:ak.map(()=>""),modell:r.modell||"",sek:r.sek,hinweis:r.hinweis||""})}
   }catch(e){KIH.push({role:"assistant",content:e&&e.status===400?"Die Supabase-Funktion ist noch eine alte Version. Ersetze ihren Code durch die neue index.ts und tippe «Deploy».":netFail(e),err:true})}
   finally{kiBusy=false;renderKi()}
 }
@@ -3299,6 +3302,15 @@ $("ki-t").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isC
 $("ki-t").addEventListener("input",()=>{const t=$("ki-t");t.style.height="";t.style.height=Math.min(120,t.scrollHeight)+"px"});
 $("ki-sug").addEventListener("click",e=>{const b=e.target.closest("button");if(b)kiSend(b.textContent)});
 $("ki-log").addEventListener("click",e=>{
+  const all=e.target.closest("[data-aktall]");
+  if(all){
+    const m=KIH[+all.dataset.aktall];if(!m)return;
+    const undo=[];let n=0,fail="";
+    m.aktionen.forEach((a,j)=>{if(m.done[j])return;const r=applyAktion(a);m.done[j]=r.ok?"ok":"x";if(r.ok){n++;if(r.undo)undo.push([j,r.undo])}else if(!fail)fail=r.msg});
+    renderKi();renderAll();
+    toast(`${plural(n,"Vorschlag","Vorschläge")} übernommen${fail?" · "+fail:""}`,undo.length?()=>{for(const [j,u] of undo.reverse()){u();m.done[j]=""}renderKi();renderAll()}:null);
+    return;
+  }
   const b=e.target.closest("[data-akt]");if(!b)return;
   const [i,j]=b.dataset.akt.split(":").map(Number),m=KIH[i];if(!m||!m.aktionen[j]||m.done[j])return;
   const r=applyAktion(m.aktionen[j]);m.done[j]=r.ok?"ok":"x";renderKi();renderAll();
@@ -3317,7 +3329,7 @@ function renderSek(){
   else if(!ST)s.push("Status wird geladen …");
   else if(ST.fehler)s.push(ST.fehler==="alt"?"Die Supabase-Funktion «lernplan-push» ist noch eine alte Version: neue index.ts einfügen und «Deploy».":"Die Supabase-Funktion ist nicht erreichbar.");
   else{
-    s.push(ST.ki?`KI eingerichtet: ${ST.anbieter==="claude"?"Claude":"Google Gemini"} (${ST.modell}).`:"KI nicht eingerichtet: Secret GEMINI_API_KEY fehlt.");
+    s.push(ST.ki?(ST.anbieter==="claude"?`KI eingerichtet: Claude (${ST.modell}).`:`KI eingerichtet: Google Gemini. Chat: ${ST.modell}${ST.schnell&&ST.schnell!==ST.modell?`, Siri und Rückfall: ${ST.schnell}`:""}.`):"KI nicht eingerichtet: Secret GEMINI_API_KEY fehlt.");
     s.push(ST.kalender&&ST.kalender.at?`iPhone-Kalender: ${plural(ST.kalender.n,"Termin","Termine")}, übertragen ${fmtTs(ST.kalender.at)}.`:"iPhone-Kalender: noch nie übertragen.");
     s.push(ST.schlaf?`Schlaf heute: ${Math.floor(ST.schlaf.min/60)} h ${pad(ST.schlaf.min%60)} min.`:"Schlaf heute: noch nicht übertragen.");
   }
@@ -3367,7 +3379,7 @@ for(const b of document.querySelectorAll("[data-sccopy]"))b.addEventListener("cl
 });
 function widgetScript(){
   const u=scUrl("widget"),app=location.origin+location.pathname+"#heute";
-  return `// Optimus-Widget für Scriptable (Optimus 2.3)
+  return `// Optimus-Widget für Scriptable (Optimus 2.4)
 // Entwurf, auf dem iPhone noch nicht getestet. Geschrieben für Scriptable 1.7.
 // Enthält deinen persönlichen Link: nicht weitergeben.
 const URL_DATEN = ${JSON.stringify(u)};
