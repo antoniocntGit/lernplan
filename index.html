@@ -1110,7 +1110,7 @@ window.__splashHide=go;s.addEventListener("click",go);setTimeout(go,rm?450:1250)
       <p class="hint" id="st"></p>
     </div>
   </div>
-  <p class="ver">Optimus 2.5</p>
+  <p class="ver">Optimus 2.6</p>
 </div></div>
 
 <div class="rw" id="rw" role="dialog" aria-modal="true" aria-labelledby="rw-t" hidden>
@@ -3232,10 +3232,20 @@ var inboxBusy=false,inboxLast=0;
 function nameOf(id){const t=aufgaben.find(x=>x.id===id);if(t)return t.t;const f=findItem(id);if(f)return showText(f.it);return "Eintrag"}
 function aktText(a){
   if(a.typ==="aufgabe")return `Aufgabe: ${a.titel}${a.datum?" · "+shortDay(a.datum):""}${a.zeit?" "+a.zeit:""}${a.rep?" · "+REPS[a.rep]:""}`;
-  if(a.typ==="termin")return `Termin: ${a.titel} · ${shortDay(a.datum)}${a.beginn?" "+a.beginn+(a.ende?"–"+a.ende:""):" ganztägig"}${a.ort?" @ "+a.ort:""}`;
+  if(a.typ==="termin"){
+    const zeit=a.beginn?" "+a.beginn+(a.ende?"–"+a.ende:""):" ganztägig",T=terminTage(a);
+    if(T.length>1){const WTN={mo:"Mo",di:"Di",mi:"Mi",do:"Do",fr:"Fr",sa:"Sa",so:"So"},wt=(a.wt||[]).map(x=>WTN[x]).filter(Boolean);
+      return `Termine: ${a.titel} · ${shortDay(T[0])} bis ${shortDay(T[T.length-1])}${wt.join()==="Mo,Di,Mi,Do,Fr"?" (nur werktags)":wt.length?` (nur ${wt.join(", ")})`:""} ·${zeit}${a.ort?" @ "+a.ort:""} · ${T.length} Einträge, einer pro Tag${a.gekuerzt?" (Zeitraum auf ein halbes Jahr gekürzt)":""}`}
+    return `Termin: ${a.titel} · ${shortDay(a.datum)}${zeit}${a.ort?" @ "+a.ort:""}`;
+  }
   if(a.typ==="verschieben")return `Verschieben: ${nameOf(a.id)} → ${shortDay(a.datum)}`;
   if(a.typ==="erledigt")return `Erledigt: ${nameOf(a.id)}`;
   return "Unbekannte Aktion";
+}
+/* Tage eines Termins: einzelner Tag oder Liste (vom Server berechnet, hier nochmals geprüft) */
+function terminTage(a){
+  if(Array.isArray(a.tage)){const t=[...new Set(a.tage.filter(okD))].sort().slice(0,200);if(t.length)return t}
+  return okD(a.datum)?[a.datum]:[];
 }
 /* Führt eine Aktion aus (KI-Vorschlag oder per Siri gefragt). Rückgabe: {ok, msg, undo} */
 function applyAktion(a){
@@ -3245,10 +3255,14 @@ function applyAktion(a){
     return t?{ok:true,msg:`Aufgabe angelegt: ${t.t}`,undo:()=>delTask(t.id)}:{ok:false,msg:"Aufgabe nicht lesbar."};
   }
   if(a.typ==="termin"){
-    const ev=cleanEv({id:rid("x"),t:a.titel,sd:a.datum,ed:a.datum,st:okHM(a.beginn)?a.beginn:"",et:okHM(a.beginn)&&okHM(a.ende)?a.ende:"",loc:a.ort||""});
-    if(!ev)return {ok:false,msg:"Termin nicht lesbar."};
-    const doc={id:rid("k"),imp:"man",name:"",at:Date.now(),ev:[ev]};putDoc(doc);
-    return {ok:true,msg:`Termin eingetragen: ${ev.t} · ${shortDay(ev.sd)}`,undo:()=>delDoc(doc.id)};
+    /* ein Eintrag pro Tag; bei vielen Tagen in Paketen zu 60 gespeichert (wie beim Import) */
+    const T=terminTage(a),st=okHM(a.beginn)?a.beginn:"",et=st&&okHM(a.ende)&&a.ende>st?a.ende:"";
+    const evs=T.map(k=>cleanEv({id:rid("x"),t:a.titel,sd:k,ed:k,st,et,loc:a.ort||""})).filter(Boolean);
+    if(!evs.length)return {ok:false,msg:"Termin nicht lesbar."};
+    const imp=rid("k"),at=Date.now(),docs=[];
+    for(let i=0;i<evs.length;i+=60)docs.push({id:evs.length>60?imp+"-"+i/60:imp,imp:"man",name:"",at,ev:evs.slice(i,i+60)});
+    for(const d of docs)putDoc(d);
+    return {ok:true,msg:evs.length>1?`${evs.length} Termine eingetragen: ${evs[0].t} · ${shortDay(evs[0].sd)} bis ${shortDay(evs[evs.length-1].sd)}`:`Termin eingetragen: ${evs[0].t} · ${shortDay(evs[0].sd)}`,undo:()=>{for(const d of docs)delDoc(d.id)}};
   }
   if(a.typ==="verschieben"&&okD(a.datum)){
     const t=aufgaben.find(x=>x.id===a.id);
@@ -3410,7 +3424,7 @@ for(const b of document.querySelectorAll("[data-sccopy]"))b.addEventListener("cl
 });
 function widgetScript(){
   const u=scUrl("widget"),app=location.origin+location.pathname+"#heute";
-  return `// Optimus-Widget für Scriptable (Optimus 2.5)
+  return `// Optimus-Widget für Scriptable (Optimus 2.6)
 // Entwurf, auf dem iPhone noch nicht getestet. Geschrieben für Scriptable 1.7.
 // Enthält deinen persönlichen Link: nicht weitergeben.
 const URL_DATEN = ${JSON.stringify(u)};
