@@ -563,6 +563,34 @@ button.imp{width:100%;border:0;background:none;text-align:left;color:inherit;fon
 .ish h4{margin:12px 0 4px;font-size:15px}
 .ish .btns{margin:6px 0 8px}
 
+/* ===== Fach-Status, Nachholen, Schlaf ===== */
+.sbs{grid-column:1/-1;font-size:13px;font-weight:600;margin-top:-2px}
+.sbs.good{color:var(--green)}.sbs.bad{color:var(--red)}
+.nhli{list-style:none;padding:10px 16px 12px}
+.nhs{margin:14px 4px 10px;font-size:15px;color:var(--mute)}
+#nh-list{padding-top:6px;padding-bottom:6px}
+.nhd{display:flex;align-items:baseline;gap:10px;padding:10px 0 4px;border-top:.5px solid var(--line)}
+.nhd:first-child{border-top:0}
+.nhd b{flex:1;font-size:15px}.nhd small{font-size:13px;color:var(--mute)}
+.nhd.bad b{color:var(--red)}
+.nhl{list-style:none;margin:0;padding:0 0 6px}
+.nhr{display:flex;align-items:flex-start;gap:10px;padding:5px 0;font-size:16px}
+.nhr i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--c);margin-top:6px}
+.nhr small{display:block;font-size:13px;color:var(--mute)}
+button.chip2{border:0;font-family:inherit;cursor:pointer}
+.slt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:12px 0 2px;border-top:.5px solid var(--line);margin-top:10px}
+.slt>span:first-child{font-weight:700;font-size:15px}
+.slt em{font-style:normal;font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+.slt .bar{grid-column:1/-1;height:8px;border-radius:4px;background:var(--fill);overflow:hidden}
+.slt .bar i{display:block;height:100%;border-radius:4px;background:var(--learn)}
+.slt small{grid-column:1/-1;font-size:13px;color:var(--mute)}
+#sl-ch svg{display:block;font-family:inherit}
+#sl-ch .slb{fill:color-mix(in srgb,var(--learn) 55%,var(--card))}
+#sl-ch .slb.now{fill:var(--learn)}
+#sl-ch .sl0{stroke:var(--line);stroke-width:2}
+#sl-ch .slv{font-size:11px;font-weight:700;fill:var(--ink);text-anchor:middle}
+#sl-ch .slx{font-size:11px;fill:var(--mute);text-anchor:middle}
+
 /* ===== Belohnung ===== */
 .rw{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:24px;background:color-mix(in srgb,var(--bg) 58%,transparent);-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);opacity:0;transition:opacity .4s ease}
 .rw.show{opacity:1}
@@ -876,6 +904,27 @@ window.__splashHide=go;s.addEventListener("click",go);setTimeout(go,rm?450:1250)
   </form>
 </div></div>
 
+<!-- ===== Sheet: Nachholen planen ===== -->
+<div class="sw" id="sh-nh" role="dialog" aria-modal="true" aria-labelledby="sh-nh-t" hidden><div class="sbd" data-close></div><div class="sh">
+  <button type="button" class="grab" data-close aria-label="Schliessen"></button>
+  <div class="shh"><button type="button" class="lnk" data-close>Abbrechen</button><h2 id="sh-nh-t" style="text-align:center">Nachholen planen</h2><span style="width:70px"></span></div>
+  <div class="seg" id="nh-ab" role="group" aria-label="Beginn"><button type="button" data-ab="0">Ab heute</button><button type="button" data-ab="1">Ab morgen</button></div>
+  <p class="nhs" id="nh-sum"></p>
+  <div class="card" id="nh-list"></div>
+  <button type="button" class="btn wide" id="nh-go">Übernehmen</button>
+  <p class="hint">Überfällige Punkte kommen auf Puffertage und auf Tage mit wenig Stoff, immer vor der Prüfung des jeweiligen Fachs. Freie Tage und Prüfungstage bleiben frei. Häkchen bleiben erhalten; rückgängig machen geht über die Meldung unten.</p>
+</div></div>
+
+<!-- ===== Sheet: Schlaf ===== -->
+<div class="sw" id="sh-sl" role="dialog" aria-modal="true" aria-labelledby="sh-sl-t" hidden><div class="sbd" data-close></div><div class="sh">
+  <button type="button" class="grab" data-close aria-label="Schliessen"></button>
+  <div class="shh"><h2 id="sh-sl-t">Schlaf</h2><button type="button" class="lnk" data-close><b>Fertig</b></button></div>
+  <div class="card"><p class="plab">Optimus-Schlafwert</p><p class="phero" id="sl-w"></p><p class="psub" id="sl-s"></p><div id="sl-teile"></div></div>
+  <div class="sec"><h2>Letzte 14 Nächte</h2></div>
+  <div class="card" id="sl-ch"></div>
+  <p class="hint">Eigene Berechnung aus deinen Health-Schlafdaten nach Apples Gewichtung: Dauer bis 50, Einschlafzeit bis 30, Unterbrechungen bis 20 Punkte. Apples genaue Formel ist nicht öffentlich; der Wert weicht deshalb vom Schlafwert der Apple Watch ab. Die Daten kommen mit dem Kurzbefehl «Guten Morgen Optimus».</p>
+</div></div>
+
 <!-- ===== Sheet: Übung ===== -->
 <div class="sw" id="sh-ex" role="dialog" aria-modal="true" aria-labelledby="sh-ex-t" hidden><div class="sbd" data-close></div><div class="sh">
   <button type="button" class="grab" data-close aria-label="Schliessen"></button>
@@ -909,6 +958,7 @@ window.__splashHide=go;s.addEventListener("click",go);setTimeout(go,rm?450:1250)
   <button type="button" class="btn tint wide" id="ci-go">Text importieren</button>
   <p class="msg" id="ci-msg" aria-live="polite"></p>
   <p class="fgh" style="margin-top:18px">Importierte Kalender</p>
+  <div id="k-auto" hidden></div>
   <div class="fg" id="cimps"></div>
   <details class="ish"><summary>Anleitung: iPhone-Kalender ohne Mac übertragen</summary>
     <ol>
@@ -1021,7 +1071,9 @@ window.__splashHide=go;s.addEventListener("click",go);setTimeout(go,rm?450:1250)
             <li>Nach «Ende der Wiederholung»: «Text kombinieren» mit «Neue Zeile».</li>
             <li>«Inhalte von URL abrufen» mit dem Link → «Mehr anzeigen»: Methode «POST», Anfragetext «JSON», «Neues Feld» → «Text», Schlüssel <code>text</code>, Wert «Kombinierter Text».</li>
             <li>Mit ▶ testen und Kalenderzugriff erlauben. Antwort: «Kalender übertragen: … Termine».</li>
-            <li>«Automation» → «+» → «Tageszeit» 06:00, «Täglich», «Sofort ausführen» → «Kurzbefehl ausführen» → «Kalender an Optimus». Optional eine zweite Automation am Nachmittag.</li>
+            <li>«Automation» → «+» → «Tageszeit» 06:00, «Täglich», «Sofort ausführen» → «Kurzbefehl ausführen» → «Kalender an Optimus».</li>
+            <li>Für einen aktuellen Kalender dieselbe Automation zusätzlich um 12:00 und 18:00 anlegen. Praktisch ist auch «Ladegerät» → «Wird verbunden».</li>
+            <li>Sofort geht es in Optimus unter Kalender → «Kalender importieren» → «Jetzt vom iPhone holen».</li>
           </ol>
         </details>
         <details class="ish"><summary>«Guten Morgen Optimus» (Siri, mit Schlaf)</summary>
@@ -1110,7 +1162,7 @@ window.__splashHide=go;s.addEventListener("click",go);setTimeout(go,rm?450:1250)
       <p class="hint" id="st"></p>
     </div>
   </div>
-  <p class="ver">Optimus 2.6</p>
+  <p class="ver">Optimus 2.7</p>
 </div></div>
 
 <div class="rw" id="rw" role="dialog" aria-modal="true" aria-labelledby="rw-t" hidden>
@@ -1446,7 +1498,7 @@ function renderNext(){
 function renderChips(){
   const out=[];
   if(WX&&WX.k===TK)out.push(`<span class="chip2" title="Wetter ${esc(WX.ort)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${wxIcon(WX.code)}</svg>${esc(WX.ort)} · ${WX.min}° / ${WX.max}°${WX.regen!=null&&WX.regen>=30?` · ${WX.regen} %`:""}</span>`);
-  if(SLEEP&&SLEEP.k===TK&&SLEEP.min)out.push(`<span class="chip2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>${Math.floor(SLEEP.min/60)} h ${pad(SLEEP.min%60)} min Schlaf</span>`);
+  if(SLEEP&&SLEEP.k===TK&&SLEEP.min)out.push(`<button type="button" class="chip2" data-sl="1" aria-label="Schlaf: Details"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>${Math.floor(SLEEP.min/60)} h ${pad(SLEEP.min%60)} min${SLEEP.wert!=null?` · Schlafwert ${SLEEP.wert}`:" Schlaf"}</button>`);
   $("h-chips").innerHTML=out.join("");$("h-chips").hidden=!out.length;
 }
 function renderHeuteLists(){
@@ -1471,7 +1523,7 @@ function renderHeuteLists(){
   const od=openPast(),odEl=$("h-od");
   odEl.hidden=!od.length;
   $("h-odn").textContent=od.length;
-  $("h-odl").innerHTML=od.map(i=>learnRow(i,"o",true)).join("");
+  $("h-odl").innerHTML=od.map(i=>learnRow(i,"o",true)).join("")+(od.length?`<li class="nhli"><button type="button" class="btn tint sm" data-nh="1">Nachholen planen</button></li>`:"");
   const t=addDay(TK,1),s=dayStats(t),parts=[];
   if(s.ln)parts.push(plural(s.ln,"Lernpunkt","Lernpunkte"));
   if(s.C.length)parts.push(plural(s.C.length,"Termin","Termine"));
@@ -1546,7 +1598,7 @@ function renderSubj(){
   const L=lern.filter(i=>i.pid===p.id&&!i.ex);
   const rs=reps.filter(i=>i.pid===p.id&&i.key<=TK),rx=rs.filter(i=>done[i.id]).length;
   const ot=L.filter(i=>i.s==="ot");
-  $("l-subj").innerHTML=p.faecher.map((f,ix)=>{const l=L.filter(i=>i.s===f.id),x=l.filter(i=>done[i.id]).length;return `<div class="sb" style="--c:${FCOL[ix%FCOL.length]}"><span><i></i>${esc(f.name)}</span><em>${x}/${l.length}</em><span class="bar"><i style="width:${l.length?x/l.length*100:0}%"></i></span></div>`}).join("")
+  $("l-subj").innerHTML=p.faecher.map((f,ix)=>{const l=L.filter(i=>i.s===f.id),x=l.filter(i=>done[i.id]).length;return `<div class="sb" style="--c:${FCOL[ix%FCOL.length]}"><span><i></i>${esc(f.name)}</span><em>${x}/${l.length}</em><span class="bar"><i style="width:${l.length?x/l.length*100:0}%"></i></span>${fachStatus(p,f.id)}</div>`}).join("")
     +(ot.length?`<div class="sb" style="--c:var(--ot)"><span><i></i>Sonstiges</span><em>${ot.filter(i=>done[i.id]).length}/${ot.length}</em><span class="bar"><i style="width:${ot.filter(i=>done[i.id]).length/ot.length*100}%"></i></span></div>`:"")
     +(p.anki?`<div class="sb" style="--c:var(--an)"><span><i></i>${esc(p.anki.t)}</span><em>${rx}/${rs.length} Tage</em><span class="bar"><i style="width:${rs.length?rx/rs.length*100:0}%"></i></span></div>`:"");
 }
@@ -1578,7 +1630,7 @@ function updateWeekCounts(){
 function renderLernOd(){
   const od=openPast(),el=$("l-od");
   el.hidden=!od.length;$("l-odn").textContent=od.length;
-  $("l-odl").innerHTML=od.map(i=>learnRow(i,"q",true)).join("");
+  $("l-odl").innerHTML=od.map(i=>learnRow(i,"q",true)).join("")+(od.length?`<li class="nhli"><button type="button" class="btn tint sm" data-nh="1">Nachholen planen</button></li>`:"");
 }
 function renderLernen(){
   if(LP&&!planById(LP))LP=(curPlan()||{}).id||"";
@@ -1847,7 +1899,7 @@ function renderCalImports(){
   $("cimps").innerHTML=(calAuto.at?`<div class="imp"><p>iPhone-Kalender (automatisch)<small>${plural(calAuto.ev.length,"Termin","Termine")} · Stand ${fmtTs(calAuto.at)}</small></p></div>`:"")
     +(l.length?l.map(x=>`<div class="imp"><p>${esc(x.name||"Kalender")}<small>${plural(x.n,"Termin","Termine")} · importiert am ${fmt(new Date(x.at))}</small></p><button type="button" class="lnk" style="color:var(--red)" data-cimp="${esc(x.imp)}" aria-label="Import entfernen: ${esc(x.name||"Kalender")}">Entfernen</button></div>`).join(""):calAuto.at?"":`<p class="empty">Noch kein Kalender importiert.</p>`);
 }
-function renderKalender(){renderKalSub();renderMonthGrid();renderKalDay();renderUpcoming();renderCalImports()}
+function renderKalender(){renderKalSub();renderMonthGrid();renderKalDay();renderUpcoming();renderCalImports();renderKAuto()}
 function renderCalAll(){renderKalender();renderHeute()}
 function removeCalEvent(evid){
   const doc=Object.values(cal).find(d=>d.ev.some(e=>e.id===evid));
@@ -3310,6 +3362,7 @@ async function fetchInbox(force){
     if(eg&&Array.isArray(eg.eingang)&&eg.eingang.length)applyInbox(eg.eingang);
     if(ka&&!ka.__err&&Array.isArray(ka.ev)&&ka.at&&ka.at!==calAuto.at){
       calAuto={at:ka.at,ev:ka.ev.map(cleanEv).filter(Boolean)};lsSet(LSKA,calAuto);calCache=null;renderCalAll();
+      if(Date.now()-kAutoPending<10*60e3){kAutoPending=0;toast(`iPhone-Kalender aktualisiert: ${plural(calAuto.ev.length,"Termin","Termine")}`)}
     }
     renderChips();renderSek();
   }finally{inboxBusy=false}
@@ -3424,7 +3477,7 @@ for(const b of document.querySelectorAll("[data-sccopy]"))b.addEventListener("cl
 });
 function widgetScript(){
   const u=scUrl("widget"),app=location.origin+location.pathname+"#heute";
-  return `// Optimus-Widget für Scriptable (Optimus 2.6)
+  return `// Optimus-Widget für Scriptable (Optimus 2.7)
 // Entwurf, auf dem iPhone noch nicht getestet. Geschrieben für Scriptable 1.7.
 // Enthält deinen persönlichen Link: nicht weitergeben.
 const URL_DATEN = ${JSON.stringify(u)};
@@ -3854,6 +3907,99 @@ function rwBurst(){
     if(rwOpen||rwParts.length)rwRaf=requestAnimationFrame(tick);else rwRaf=0;
   };
   cancelAnimationFrame(rwRaf);rwRaf=requestAnimationFrame(tick);
+}
+
+
+/* ===================== Nachholen planen, Fach-Status, Schlafwert, iPhone-Kalender jetzt holen ===================== */
+
+/* ===== Fach-Status: im Plan oder im Rückstand ===== */
+function fachStatus(p,fid){
+  const L=lern.filter(i=>i.pid===p.id&&i.s===fid&&!i.ex&&!i.dl);
+  const rueck=L.filter(i=>i.key<TK&&!done[i.id]).length,vor=L.filter(i=>i.key>TK&&done[i.id]).length;
+  const ex=p.items.filter(x=>x.kind==="ex"&&x.s===fid&&x.key>=TK).sort((a,b)=>a.key<b.key?-1:1)[0];
+  const n=ex?diff(TK,ex.key):null;
+  const teile=[ex?(n===0?"Prüfung heute":n===1?"Prüfung morgen":`Prüfung in ${n} Tagen`):"",rueck?`${rueck} im Rückstand`:"im Plan",vor?`${vor} vorgearbeitet`:""].filter(Boolean);
+  return `<small class="sbs${rueck?" bad":" good"}">${teile.join(" · ")}</small>`;
+}
+
+/* ===== Nachholen planen: überfällige Punkte auf Puffertage und leichte Tage vor der Prüfung verteilen ===== */
+function nachholenPlan(abMorgen){
+  const start=abMorgen?addDay(TK,1):TK,last={},extra={};
+  const lastOf=k=>last[k]!==undefined?last[k]:(last[k]=byKey[k]?byKey[k].items.filter(i=>!i.rep&&!i.ex&&!i.dl&&!done[i.id]).length:0);
+  const offen=openPast().filter(i=>!i.dl&&!i.rep).map(i=>{
+    const f=findItem(i.id);if(!f)return null;
+    const ex=f.p.items.filter(x=>x.kind==="ex"&&x.s===i.s&&i.s!=="ot"&&x.key>=TK).sort((a,b)=>a.key<b.key?-1:1)[0]||null;
+    return {i,p:f.p,bis:ex?addDay(ex.key,-1):f.p.bis,ex};
+  }).filter(Boolean).sort((a,b)=>a.bis<b.bis?-1:a.bis>b.bis?1:a.i.key<b.i.key?-1:1);
+  const ziel=[],ohne=[];
+  for(const x of offen){
+    let best=null,bs=1e9;
+    for(let k=start>x.p.von?start:x.p.von;k<=x.bis&&k<=x.p.bis;k=addDay(k,1)){
+      if(x.p.sp[k]==="frei")continue;
+      const d=byKey[k];if(d&&d.items.some(it=>it.ex))continue;
+      /* möglichst bald nachholen, aber höchstens 2 zusätzliche Punkte pro Tag; wenig Stoff und Puffertage bevorzugt */
+      if((extra[k]||0)>=2)continue;
+      const sc=lastOf(k)+.35*diff(start,k)-(x.p.sp[k]==="puffer"?1:0)+(k===TK?.5:0);
+      if(sc<bs){bs=sc;best=k}
+    }
+    if(best){last[best]=lastOf(best)+1;extra[best]=(extra[best]||0)+1;ziel.push({id:x.i.id,t:x.i.text,c:x.i.c,von:x.i.key,nach:best,ex:x.ex})}
+    else ohne.push({id:x.i.id,t:x.i.text,c:x.i.c,von:x.i.key,ex:x.ex});
+  }
+  return {start,ziel,ohne,last};
+}
+let nhAb=false,nhRes=null;
+function renderNh(){
+  for(const b of $("nh-ab").children)b.setAttribute("aria-pressed",String((b.dataset.ab==="1")===nhAb));
+  const r=nhRes=nachholenPlan(nhAb),tage=[...new Set(r.ziel.map(z=>z.nach))].sort();
+  $("nh-sum").textContent=r.ziel.length?`${plural(r.ziel.length,"überfälliger Punkt","überfällige Punkte")} → verteilt auf ${plural(tage.length,"Tag","Tage")}, jeweils vor der Prüfung des Fachs.`:"Für die überfälligen Punkte gibt es vor den Prüfungen keinen freien Platz mehr.";
+  const row=z=>`<li class="nhr" style="--c:${z.c}"><i></i><span>${esc(z.t)}<small>bisher ${shortDay(z.von)}${z.ex?` · Prüfung ${shortDay(z.ex.key)}`:""}</small></span></li>`;
+  $("nh-list").innerHTML=tage.map(k=>{const zs=r.ziel.filter(z=>z.nach===k),p=planOf(k);return `<div class="nhd"><b>${k===TK?"Heute":k===addDay(TK,1)?"Morgen":longDay(k)}${p&&p.sp[k]==="puffer"?" · Puffertag":""}</b><small>danach ${plural(r.last[k],"Punkt","Punkte")} offen</small></div><ul class="nhl">${zs.map(row).join("")}</ul>`}).join("")
+    +(r.ohne.length?`<div class="nhd bad"><b>Kein Platz vor der Prüfung</b><small>bleiben unter «Noch offen»</small></div><ul class="nhl">${r.ohne.map(row).join("")}</ul>`:"");
+  $("nh-go").disabled=!r.ziel.length;
+}
+function openNh(){nhAb=new Date().getHours()>=16;renderNh();openSheet("sh-nh")}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-nh]");if(b){e.preventDefault();openNh()}});
+$("nh-ab").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;nhAb=b.dataset.ab==="1";renderNh()});
+$("nh-go").addEventListener("click",()=>{
+  const r=nhRes;if(!r||!r.ziel.length)return;
+  const before=JSON.parse(JSON.stringify(plans)),geaendert=new Map();
+  for(const z of r.ziel){const f=findItem(z.id);if(f){f.it.key=z.nach;geaendert.set(f.p.id,f.p)}}
+  for(const p of geaendert.values())putPlan(p);
+  renderAll();closeSheet();
+  toast(`${plural(r.ziel.length,"Punkt","Punkte")} neu verteilt`,()=>{for(const p of before){const cur=planById(p.id);if(cur&&JSON.stringify(cur)!==JSON.stringify(p))putPlan(cleanPlan(p))}renderAll()});
+});
+
+/* ===== Schlafwert (vom Server, Kurzbefehl «Guten Morgen Optimus») ===== */
+function renderSl(){
+  const S=SLEEP;if(!S)return;
+  const dauerTxt=m=>`${Math.floor(m/60)} h ${pad(m%60)} min`;
+  $("sl-w").innerHTML=S.wert!=null?`${S.wert}<small> / 100</small>`:dauerTxt(S.min);
+  $("sl-s").textContent=S.wert!=null?`${S.stufe==="ok"?"OK":S.stufe[0].toUpperCase()+S.stufe.slice(1)} · ${dauerTxt(S.min)} geschlafen${S.start?`, ${S.start} bis ${S.ende}`:""}`:"Schlafwert erscheint nach dem nächsten «Guten Morgen Optimus».";
+  const T=S.teile||{},bar=(label,v,max,txt)=>`<div class="slt"><span>${label}</span><em>${v==null?"–":v+" / "+max}</em><span class="bar"><i style="width:${v==null?0:v/max*100}%"></i></span><small>${esc(txt)}</small></div>`;
+  $("sl-teile").innerHTML=S.wert==null?"":bar("Dauer",T.dauer,50,"Volle Punkte ab 7.5 Stunden Schlaf, keine unter 4 Stunden.")
+    +bar("Einschlafzeit",T.zeit,30,T.zeit==null?"Wird ab 3 Nächten bewertet. Bis dahin zählen nur Dauer und Unterbrechungen, hochgerechnet auf 100.":`Eingeschlafen ${S.start}, sonst meist um ${S.ueblich}. Volle Punkte bis 30 Min Abweichung.`)
+    +bar("Unterbrechungen",T.unterbr,20,`${plural(S.episoden||0,"Wachphase","Wachphasen")}, ${S.wachMin||0} Min wach.`);
+  /* letzte 14 Nächte als Säulen */
+  const V=(ST&&ST.schlafVerlauf)||[],by={};for(const n of V)by[n.k]=n;
+  const W=Math.max(240,$("sl-ch").clientWidth||320),H=130,P={l:6,r:6,t:18,b:22},n=14,bw=(W-P.l-P.r)/n;
+  let g="";
+  for(let i=0;i<n;i++){
+    const k=addDay(TK,i-n+1),v=by[k],x=P.l+i*bw+bw*.18,w=bw*.64,base=H-P.b;
+    if(v&&v.wert!=null){const h=Math.max(4,(H-P.t-P.b)*v.wert/100),y=base-h;g+=`<path class="slb${k===TK?" now":""}" d="M${x.toFixed(1)} ${base}V${(y+4).toFixed(1)}a4 4 0 0 1 4-4h${(w-8).toFixed(1)}a4 4 0 0 1 4 4V${base}Z"><title>${dayLabel(k)}: ${v.wert} (${Math.floor(v.min/60)} h ${pad(v.min%60)} min)</title></path>`;if(k===TK||i===n-1)g+=`<text class="slv" x="${(x+w/2).toFixed(1)}" y="${(y-5).toFixed(1)}">${v.wert}</text>`}
+    else g+=`<line class="sl0" x1="${x.toFixed(1)}" x2="${(x+w).toFixed(1)}" y1="${base-.5}" y2="${base-.5}"/>`;
+    if(i===0||i===n-1||i===6)g+=`<text class="slx" x="${(x+w/2).toFixed(1)}" y="${H-6}">${ddmm(k)}</text>`;
+  }
+  $("sl-ch").innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Schlafwert der letzten 14 Nächte">${g}</svg>`+(V.length?`<table class="vh"><tr><th>Nacht</th><th>Schlafwert</th></tr>${V.map(v=>`<tr><td>${dayLabel(v.k)}</td><td>${v.wert}</td></tr>`).join("")}</table>`:"")+(V.length<2?`<p class="hint" style="margin:6px 0 0">Der Verlauf füllt sich mit jedem Morgen, an dem du «Guten Morgen Optimus» ausführst.</p>`:"");
+}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-sl]");if(b){openSheet("sh-sl");renderSl()}});
+
+/* ===== iPhone-Kalender: Kurzbefehl direkt starten ===== */
+var kAutoPending=0;
+function renderKAuto(){
+  const el=$("k-auto");if(!el)return;
+  el.hidden=HOSTED||!syncOn();if(el.hidden)return;
+  el.innerHTML=`<p class="hint" style="margin:0 4px 10px">${calAuto.at?`Automatisch übertragen: ${plural(calAuto.ev.length,"Termin","Termine")}, Stand ${fmtTs(calAuto.at)}.`:"Noch nie automatisch übertragen."} Neue Termine im iPhone-Kalender kommen über den Kurzbefehl «Kalender an Optimus» (Einrichtung unter Einstellungen → Siri &amp; Kurzbefehle).</p><button type="button" class="btn tint wide" id="k-now">Jetzt vom iPhone holen</button>`;
+  $("k-now").onclick=()=>{kAutoPending=Date.now();inboxLast=0;location.href="shortcuts://run-shortcut?name="+encodeURIComponent("Kalender an Optimus")};
 }
 
 /* ===== Tageswechsel, Gesamtdarstellung, Start ===== */
