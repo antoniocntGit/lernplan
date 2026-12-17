@@ -591,6 +591,9 @@ button.chip2{border:0;font-family:inherit;cursor:pointer}
 #sl-ch .slv{font-size:11px;font-weight:700;fill:var(--ink);text-anchor:middle}
 #sl-ch .slx{font-size:11px;fill:var(--mute);text-anchor:middle}
 
+.fvs{display:flex;align-items:center;gap:12px;padding:12px 16px;border-left:4px solid var(--fit)}
+.fvs p{flex:1;margin:0}.fvs b{display:block;font-size:15px}.fvs small{display:block;font-size:13px;color:var(--mute);margin-top:2px}
+
 /* ===== Belohnung ===== */
 .rw{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:24px;background:color-mix(in srgb,var(--bg) 58%,transparent);-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);opacity:0;transition:opacity .4s ease}
 .rw.show{opacity:1}
@@ -746,6 +749,7 @@ window.__splashHide=go;s.addEventListener("click",go);setTimeout(go,rm?450:1250)
     <div id="f-train">
       <div class="wk7" id="f-week" role="group" aria-label="Tag dieser Woche wählen"></div>
       <div class="card ftr" id="ftr" hidden aria-live="polite"></div>
+      <div id="f-vs"></div>
       <div id="f-list"></div>
       <div class="fsum" id="f-sum"></div>
     </div>
@@ -1162,7 +1166,7 @@ window.__splashHide=go;s.addEventListener("click",go);setTimeout(go,rm?450:1250)
       <p class="hint" id="st"></p>
     </div>
   </div>
-  <p class="ver">Optimus 2.7</p>
+  <p class="ver">Optimus 2.8</p>
 </div></div>
 
 <div class="rw" id="rw" role="dialog" aria-modal="true" aria-labelledby="rw-t" hidden>
@@ -1537,7 +1541,7 @@ function renderHeuteLists(){
 function renderHeuteFit(){
   const F=exFor(TK),ok=fitDoneOn(TK);
   let sub;
-  if(!F.length)sub="Ruhetag. Keine Übungen geplant.";
+  if(!F.length)sub=fit.ovr&&fit.ovr[TK]===-1?"Heute frei: Training um einen Tag verschoben.":"Ruhetag. Keine Übungen geplant.";
   else{
     let n=0,x=0;for(const e of F)for(const r of rowsFor(TK,e)){n++;if(r.d)x++}
     const w=trOn()?(trDay(TK)?(trDay(TK).quelle==="joker"?"Joker eingesetzt":"Watch-Training bestätigt"):TR.offen&&TR.offen.tag===TK?"Kalorien bestätigen":TR.start?"Training läuft":"Watch-Training fehlt"):"";
@@ -2307,8 +2311,10 @@ const cleanGw=v=>{
   return {log,ziel:kg(v.ziel),tag:v.tag!==undefined&&Number.isInteger(+v.tag)&&+v.tag>=0&&+v.tag<=6?+v.tag:1,zeit:okHM(v.zeit)?v.zeit:"07:30",erinnern:v.erinnern!==false};
 };
 const cleanFit=v=>{
-  const out={ex:[],log:{},gewicht:cleanGw(v&&v.gewicht)};
+  const out={ex:[],log:{},gewicht:cleanGw(v&&v.gewicht),ovr:{}};
   if(!v||typeof v!=="object")return out;
+  /* Verschiebungen einzelner Tage (z. B. Muskelkater): Datum → Wochentag, dessen Training an diesem Tag gilt (-1 = frei) */
+  if(v.ovr&&typeof v.ovr==="object")for(const k in v.ovr){const w=+v.ovr[k];if(okD(k)&&k>=addDay(TK,-21)&&Number.isInteger(w)&&w>=-1&&w<=6)out.ovr[k]=w}
   out.ex=(Array.isArray(v.ex)?v.ex:[]).map(cleanFx).filter(Boolean);
   if(v.log&&typeof v.log==="object")for(const k in v.log){
     const day=v.log[k];if(!okD(k)||!day||typeof day!=="object")continue;
@@ -2322,7 +2328,26 @@ let fit=cleanFit((()=>{try{return JSON.parse(localStorage.getItem(LSF))}catch(x)
 const saveFit=()=>{try{localStorage.setItem(LSF,JSON.stringify(fit))}catch(x){}markDirty()};
 let FD=TK;
 const weekKeys=()=>{const mon=addDay(TK,-((dateOf(TK).getDay()+6)%7));return WDO.map((_,i)=>addDay(mon,i))};
-const exFor=k=>{const wd=dateOf(k).getDay();return fit.ex.filter(e=>e.days.includes(wd)).sort((a,b)=>a.t-b.t)};
+const planWd=k=>fit.ovr&&fit.ovr[k]!==undefined?fit.ovr[k]:dateOf(k).getDay();
+const exFor=k=>{const wd=planWd(k);return wd<0?[]:fit.ex.filter(e=>e.days.includes(wd)).sort((a,b)=>a.t-b.t)};
+/* Trainings ab Tag «ab» bis Sonntag dieser Woche um einen Tag nach hinten; «ab» wird frei, was am Sonntag dran war, entfällt */
+function trainingVerschieben(ab){
+  const bis=addDay(ab,6-((dateOf(ab).getDay()+6)%7)),vorher={...fit.ovr};
+  const verloren=planWd(bis)>=0?fit.ex.filter(e=>e.days.includes(planWd(bis))):[];
+  const neu={};
+  for(let k=bis;k>ab;k=addDay(k,-1))neu[k]=planWd(addDay(k,-1));
+  neu[ab]=-1;
+  Object.assign(fit.ovr,neu);
+  saveFit();renderFit();renderHeuteFit();renderRing(false);
+  const plan=[];for(let k=ab;k<=bis;k=addDay(k,1)){const l=exFor(k);plan.push(`${k===TK?"heute":WD[dateOf(k).getDay()]} ${l.length?mgText(l):"frei"}`)}
+  return {vorher,msg:`Training verschoben: ${plan.join(", ")}${verloren.length?` · ${mgText(verloren)} entfällt diese Woche`:""}`};
+}
+function trainingZuruecksetzen(){
+  const wk=weekKeys(),vorher={...fit.ovr};
+  for(const k of wk)delete fit.ovr[k];
+  saveFit();renderAll();
+  toast("Trainingsplan dieser Woche zurückgesetzt",()=>{fit.ovr=vorher;saveFit();renderAll()});
+}
 const logOf=(k,id)=>(fit.log[k]&&fit.log[k][id])||[];
 const rowsFor=(k,e)=>{const l=logOf(k,e.id),n=Math.max(e.sets,l.length),out=[];for(let i=0;i<n;i++)out.push(l[i]||{w:"",r:"",d:false});return out};
 const ensureLog=(k,e)=>{const day=fit.log[k]||(fit.log[k]={});const l=day[e.id]||(day[e.id]=[]);const n=Math.max(e.sets,l.length);while(l.length<n)l.push({w:"",r:"",d:false});return l};
@@ -2369,7 +2394,8 @@ const playIn=el=>{for(const v of el.querySelectorAll("video")){v.muted=true;cons
 function fitTotals(k){let n=0,x=0,vol=0;for(const e of exFor(k))for(const s of rowsFor(k,e)){n++;if(s.d){x++;const w=parseFloat(s.w),r=parseInt(s.r,10);if(w>0&&r>0)vol+=w*r}}return {n,x,vol}}
 function renderFitHead(){
   const l=exFor(FD),t=fitTotals(FD),when=FD===TK?"heute":shortDay(FD);
-  $("f-sub").textContent=l.length?`${mgText(l)} · ${t.x}/${t.n} Sätze`:(FD===TK?"Heute Ruhetag":WDL[dateOf(FD).getDay()]+": Ruhetag");
+  const frei=fit.ovr[FD]===-1;
+  $("f-sub").textContent=l.length?`${mgText(l)} · ${t.x}/${t.n} Sätze`:(FD===TK?(frei?"Heute frei":"Heute Ruhetag"):WDL[dateOf(FD).getDay()]+(frei?": frei":": Ruhetag"));
   $("f-sum").innerHTML=l.length?`<div class="stat"><b>${t.x}/${t.n}</b><span>Sätze ${when}</span></div><div class="stat"><b>${kgFmt(t.vol)} kg</b><span>Volumen ${when}</span></div>`:"";
   for(const b of $("f-week").children){const k=b.dataset.k;b.classList.toggle("ok",!!exFor(k).length&&fitDoneOn(k))}
   if(VIEW==="heute"||FD===TK){renderHeuteFit();renderRing(false)}
@@ -2379,7 +2405,9 @@ function renderFit(){
   if(!wk.includes(FD))FD=TK;
   $("f-week").innerHTML=wk.map(k=>{const d=dateOf(k),n=exFor(k).length;return `<button type="button" class="wd${k===FD?" on":""}${k===TK?" td":""}${n?" has":""}" data-k="${k}" aria-pressed="${k===FD}" aria-label="${longDay(k)}: ${plural(n,"Übung","Übungen")}"><small>${WD[d.getDay()]}</small><b>${d.getDate()}</b></button>`}).join("");
   const d=dateOf(FD),l=exFor(FD);
-  $("f-list").innerHTML=l.length?l.map(e=>fxCard(e,FD)).join(""):`<div class="card" style="text-align:center;padding:28px 18px"><p style="margin:0 0 14px;font-size:17px">${fit.ex.length?`Für ${WDL[d.getDay()]} sind keine Übungen geplant.`:"Noch keine Übungen angelegt."}</p><button type="button" class="btn fit" data-newex="1">Übung anlegen</button></div>`;
+  const ov=wk.filter(k=>fit.ovr[k]!==undefined);
+  $("f-vs").innerHTML=ov.length?`<div class="card fvs"><p><b>Diese Woche verschoben</b><small>${wk.filter(k=>k>=ov[0]).map(k=>`${WD[dateOf(k).getDay()]} ${exFor(k).length?esc(mgText(exFor(k))):"frei"}`).join(" · ")}</small></p><button type="button" class="lnk" data-fvs="1">Zurücksetzen</button></div>`:"";
+  $("f-list").innerHTML=l.length?l.map(e=>fxCard(e,FD)).join(""):fit.ovr[FD]===-1?`<div class="card" style="text-align:center;padding:24px 18px"><p style="margin:0;font-size:17px">${FD===TK?"Heute":WDL[d.getDay()]} trainingsfrei. Das Training ist einen Tag nach hinten gerückt.</p></div>`:`<div class="card" style="text-align:center;padding:28px 18px"><p style="margin:0 0 14px;font-size:17px">${fit.ex.length?`Für ${WDL[d.getDay()]} sind keine Übungen geplant.`:"Noch keine Übungen angelegt."}</p><button type="button" class="btn fit" data-newex="1">Übung anlegen</button></div>`;
   playIn($("f-list"));
   for(const e of l)if(!e.media&&!e.w&&!wBusy.has(e.id))wgerLookup(e.id);
   renderFitHead();renderTr();renderProg();
@@ -2432,6 +2460,7 @@ async function wgerLookup(id){
 document.addEventListener("error",ev=>{const t=ev.target;if(!t||!t.closest||!t.closest(".fm")||(t.tagName!=="IMG"&&t.tagName!=="VIDEO"))return;t.hidden=true;const p=t.parentNode.querySelector(".ph.alt");if(p)p.hidden=false;t.parentNode.classList.add("none")},true);
 
 $("f-week").addEventListener("click",ev=>{const b=ev.target.closest(".wd");if(!b)return;FD=b.dataset.k;renderFit()});
+$("f-vs").addEventListener("click",ev=>{if(ev.target.closest("[data-fvs]"))trainingZuruecksetzen()});
 const fxl=$("f-list");
 const exOf=el=>{const c=el.closest(".fx");return c?fit.ex.find(x=>x.id===c.dataset.fx):null};
 fxl.addEventListener("input",ev=>{
@@ -2534,7 +2563,7 @@ function buildHinweise(){
   }
   return out;
 }
-const backup=()=>{const n=new Date();return {format:"lernplan-sicherung",version:1,app:"Optimus 2.1",exportiert:`${fmt(n)} ${hm(n)}`,daten:{abgehakt:done,plaene:plans,aufgaben,einstellungen:EIN,kalender:cal,fitness:fit,agenda:buildAgenda(),hinweise:buildHinweise()}}};
+const backup=()=>{const n=new Date();return {format:"lernplan-sicherung",version:1,app:"Optimus 2.8",exportiert:`${fmt(n)} ${hm(n)}`,daten:{abgehakt:done,plaene:plans,aufgaben,einstellungen:EIN,kalender:cal,fitness:fit,agenda:buildAgenda(),hinweise:buildHinweise()}}};
 $("dx-exp").addEventListener("click",async()=>{
   const name=`Optimus-Sicherung-${TK}.json`,data=JSON.stringify(backup(),null,2);
   const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
@@ -3291,6 +3320,7 @@ function aktText(a){
     return `Termin: ${a.titel} · ${shortDay(a.datum)}${zeit}${a.ort?" @ "+a.ort:""}`;
   }
   if(a.typ==="verschieben")return `Verschieben: ${nameOf(a.id)} → ${shortDay(a.datum)}`;
+  if(a.typ==="training"){const ab=okD(a.ab)&&a.ab>=TK?a.ab:TK;return `Training ${ab===TK?"ab heute":"ab "+shortDay(ab)} um einen Tag nach hinten (nur diese Woche)`}
   if(a.typ==="erledigt")return `Erledigt: ${nameOf(a.id)}`;
   return "Unbekannte Aktion";
 }
@@ -3326,6 +3356,12 @@ function applyAktion(a){
       return {ok:true,msg:`Verschoben: ${showText(f.it)} → ${shortDay(a.datum)}`,undo:()=>putPlan(before)};
     }
     return {ok:false,msg:"Eintrag nicht gefunden."};
+  }
+  if(a.typ==="training"){
+    const ab=okD(a.ab)&&a.ab>=TK&&a.ab<=addDay(TK,6)?a.ab:TK;
+    if(!exFor(ab).length)return {ok:false,msg:`${ab===TK?"Heute":shortDay(ab)} ist kein Training geplant.`};
+    const r=trainingVerschieben(ab);
+    return {ok:true,msg:r.msg,undo:()=>{fit.ovr=r.vorher;saveFit();renderFit();renderHeuteFit();renderRing(false)}};
   }
   if(a.typ==="erledigt"){
     const t=aufgaben.find(x=>x.id===a.id);
@@ -3375,7 +3411,7 @@ const modellName=m=>String(m||"").replace(/^gemini-/,"Gemini ").replace(/^claude
 function renderKi(){
   const log=$("ki-log");
   log.innerHTML=KIH.map((m,i)=>m.role==="user"?`<div class="kim u">${kiFmt(m.content)}</div>`
-    :`<div class="kim a${m.err?" err":""}">${kiFmt(m.content)}${(m.aktionen||[]).filter((a,j)=>!m.done[j]).length>1?`<div class="akt all"><span>${m.aktionen.filter((a,j)=>!m.done[j]).length} Vorschläge</span><button type="button" class="btn sm" data-aktall="${i}">Alle übernehmen</button></div>`:""}${(m.aktionen||[]).map((a,j)=>`<div class="akt${m.done[j]==="ok"?" ok":m.done[j]==="x"?" no":""}"><span>${esc(aktText(a))}</span>${m.done[j]?`<em>${m.done[j]==="x"?"Nicht möglich":"Übernommen"}</em>`:`<button type="button" class="btn sm" data-akt="${i}:${j}">Übernehmen</button>`}</div>`).join("")}${m.modell?`<small class="kimeta">${esc(modellName(m.modell))}${m.sek!=null?` · ${m.sek} s`:""}${m.hinweis?` · ${esc(m.hinweis)}`:""}</small>`:""}</div>`).join("")
+    :`<div class="kim a${m.err?" err":""}">${kiFmt(m.content)}${(m.aktionen||[]).filter((a,j)=>!m.done[j]).length>1?`<div class="akt all"><span>${m.aktionen.filter((a,j)=>!m.done[j]).length} Vorschläge</span><button type="button" class="btn sm" data-aktall="${i}">Alle übernehmen</button></div>`:""}${(m.aktionen||[]).map((a,j)=>`<div class="akt${m.done[j]==="ok"||m.done[j]==="auto"?" ok":m.done[j]==="x"?" no":""}"><span>${esc(m.meld&&m.meld[j]?m.meld[j]:aktText(a))}</span>${m.done[j]==="auto"?`<button type="button" class="btn tint sm" data-aktundo="${i}:${j}">Rückgängig</button>`:m.done[j]?`<em>${m.done[j]==="x"?"Nicht möglich":m.done[j]==="undo"?"Rückgängig gemacht":"Übernommen"}</em>`:`<button type="button" class="btn sm" data-akt="${i}:${j}">Übernehmen</button>`}</div>`).join("")}${m.modell?`<small class="kimeta">${esc(modellName(m.modell))}${m.sek!=null?` · ${m.sek} s`:""}${m.hinweis?` · ${esc(m.hinweis)}`:""}</small>`:""}</div>`).join("")
     +(kiBusy?`<div class="kim a typing" aria-label="Optimus denkt nach"><i></i><i></i><i></i></div>`:"");
   $("ki-sug").hidden=KIH.length>0;
   $("ki-hint").textContent=`Antworten kommen von ${ST&&ST.anbieter==="claude"?"Claude (Anthropic)":"Google Gemini"} über deine Supabase-Funktion. Mitgeschickt werden die Frage, deine aktuelle Lernphase sowie Aufgaben und Termine der nächsten zwei Wochen. Vorschläge werden erst mit «Übernehmen» eingetragen.${ST&&ST.anbieter==="claude"?" Jede Frage verbraucht etwas API-Guthaben.":""}`;
@@ -3390,7 +3426,13 @@ async function kiSend(q){
     if(SY.dirty){clearTimeout(syTimer);await syncNow()}
     const r=await api("POST",fnPath,{action:"frage",text:q,verlauf});
     if(!r||r.fehler)KIH.push({role:"assistant",content:(r&&r.fehler)||"Keine Antwort erhalten.",err:true});
-    else{const ak=Array.isArray(r.aktionen)?r.aktionen.filter(a=>a&&a.typ):[];KIH.push({role:"assistant",content:String(r.antwort||"Mein Vorschlag:"),aktionen:ak,done:ak.map(()=>""),modell:r.modell||"",sek:r.sek,hinweis:r.hinweis||""})}
+    else{
+      const ak=Array.isArray(r.aktionen)?r.aktionen.filter(a=>a&&a.typ):[];
+      const m={role:"assistant",content:String(r.antwort||"Mein Vorschlag:"),aktionen:ak,done:ak.map(()=>""),undo:{},meld:{},modell:r.modell||"",sek:r.sek,hinweis:r.hinweis||""};
+      /* Training verschieben führt Optimus sofort aus (mit Rückgängig), alles andere erst nach «Übernehmen» */
+      ak.forEach((a,j)=>{if(a.typ!=="training")return;const x=applyAktion(a);m.done[j]=x.ok?"auto":"x";m.meld[j]=x.msg;if(x.ok&&x.undo)m.undo[j]=x.undo});
+      KIH.push(m);if(ak.some(a=>a.typ==="training"))renderAll();
+    }
   }catch(e){KIH.push({role:"assistant",content:e&&e.status===400?"Die Supabase-Funktion ist noch eine alte Version. Ersetze ihren Code durch die neue index.ts und tippe «Deploy».":netFail(e),err:true})}
   finally{kiBusy=false;renderKi()}
 }
@@ -3400,6 +3442,8 @@ $("ki-t").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isC
 $("ki-t").addEventListener("input",()=>{const t=$("ki-t");t.style.height="";t.style.height=Math.min(120,t.scrollHeight)+"px"});
 $("ki-sug").addEventListener("click",e=>{const b=e.target.closest("button");if(b)kiSend(b.textContent)});
 $("ki-log").addEventListener("click",e=>{
+  const un=e.target.closest("[data-aktundo]");
+  if(un){const [i,j]=un.dataset.aktundo.split(":").map(Number),m=KIH[i];if(m&&m.undo&&m.undo[j]){m.undo[j]();delete m.undo[j];m.done[j]="undo";renderKi();renderAll();toast("Training wieder wie geplant")}return}
   const all=e.target.closest("[data-aktall]");
   if(all){
     const m=KIH[+all.dataset.aktall];if(!m)return;
@@ -3477,7 +3521,7 @@ for(const b of document.querySelectorAll("[data-sccopy]"))b.addEventListener("cl
 });
 function widgetScript(){
   const u=scUrl("widget"),app=location.origin+location.pathname+"#heute";
-  return `// Optimus-Widget für Scriptable (Optimus 2.7)
+  return `// Optimus-Widget für Scriptable (Optimus 2.8)
 // Entwurf, auf dem iPhone noch nicht getestet. Geschrieben für Scriptable 1.7.
 // Enthält deinen persönlichen Link: nicht weitergeben.
 const URL_DATEN = ${JSON.stringify(u)};
