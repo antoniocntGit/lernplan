@@ -1120,7 +1120,7 @@ window.__splashHide=go;s.addEventListener("click",go);setTimeout(go,rm?450:1250)
 
   <div class="setg" id="ap" hidden><p class="fgh">App-Sperre</p>
     <div class="card">
-      <p class="hint" style="margin:0">Instagram, Snapchat, TikTok, YouTube und Netflix öffnen sich erst, wenn alle Lernpunkte von heute erledigt sind und an Trainingstagen das Watch-Training bestätigt ist.</p>
+      <p class="hint" style="margin:0">Instagram, Snapchat, TikTok, YouTube und Netflix öffnen sich erst, wenn alle Lernpunkte von heute erledigt sind und an Trainingstagen ein Watch-Training erkannt ist.</p>
       <p class="msg" id="ap-st"></p>
       <input type="text" class="mono" id="ap-url" readonly hidden aria-label="Persönlicher Status-Link">
       <div class="btns"><button type="button" class="btn sm" id="ap-mk">Status-Link erstellen</button><button type="button" class="btn sm" id="ap-cp" hidden>Link kopieren</button><button type="button" class="btn tint sm" id="ap-chk" hidden>Jetzt prüfen</button></div>
@@ -1135,24 +1135,15 @@ window.__splashHide=go;s.addEventListener("click",go);setTimeout(go,rm?450:1250)
         </ol>
       </details>
       <details class="ish" id="ap-w" hidden><summary>Watch-Training melden (einmalig)</summary>
-        <p>Ein Krafttraining zählt ab 15 Minuten und 100 aktiven Kalorien.</p>
-        <p><b>A · Start und Ende (2 Automationen)</b></p>
+        <p>Jedes Watch-Training zählt, egal welche Art, ab 15 Minuten. Sobald du es auf der Watch beendest (dabei landet es in Health), gibt Optimus das Abhaken frei und schickt eine Mitteilung.</p>
+        <p><b>Start und Ende (2 Automationen)</b></p>
         <div class="btns" style="margin-top:0"><button type="button" class="btn sm" data-apcopy="start">Start-Link</button><button type="button" class="btn sm" data-apcopy="ende">Ende-Link</button></div>
         <ol>
-          <li>«Kurzbefehle» → «Automation» → «+» → «Apple Watch-Training» → «Beginnt» · Trainingsarten: Traditionelles und Funktionelles Krafttraining, Core-Training, HIIT · «Sofort ausführen».</li>
+          <li>«Kurzbefehle» → «Automation» → «+» → «Apple Watch-Training» → «Beginnt» · bei der Trainingsart alle Arten wählen («Beliebig», falls angeboten) · «Sofort ausführen».</li>
           <li>«Inhalte von URL abrufen» mit dem Start-Link.</li>
           <li>Zweite Automation gleich, aber «Endet» und Ende-Link.</li>
         </ol>
-        <p><b>B · Kalorien bestätigen (Kurzbefehl «Training bestätigen»)</b></p>
-        <div class="btns" style="margin-top:0"><button type="button" class="btn sm" data-apcopy="von">Von-Link</button><button type="button" class="btn sm" data-apcopy="bis">Bis-Link</button><button type="button" class="btn sm" data-apcopy="kcal">Kalorien-Link</button></div>
-        <ol>
-          <li>Neuer Kurzbefehl, Name genau: <code>Training bestätigen</code></li>
-          <li>«Inhalte von URL abrufen» (Von-Link), dann nochmals (Bis-Link).</li>
-          <li>«Gesundheitsproben suchen»: «Aktive Energie», «Startdatum ist nach» Aktion 1, «Enddatum ist vor» Aktion 2.</li>
-          <li>«Statistik berechnen» (Summe) → «Zahl runden».</li>
-          <li>«Inhalte von URL abrufen» (Kalorien-Link + «Gerundete Zahl») → «Mitteilung anzeigen».</li>
-          <li>Einmal mit ▶ testen und Health-Zugriff erlauben.</li>
-        </ol>
+        <p>Schon eingerichtet? Dann in beiden Automationen nur die Trainingsart auf alle Arten ändern. Den Kurzbefehl «Training bestätigen» brauchst du nicht mehr.</p>
       </details>
     </div>
   </div>
@@ -1166,7 +1157,7 @@ window.__splashHide=go;s.addEventListener("click",go);setTimeout(go,rm?450:1250)
       <p class="hint" id="st"></p>
     </div>
   </div>
-  <p class="ver">Optimus 2.8</p>
+  <p class="ver">Optimus 2.9</p>
 </div></div>
 
 <div class="rw" id="rw" role="dialog" aria-modal="true" aria-labelledby="rw-t" hidden>
@@ -1544,7 +1535,7 @@ function renderHeuteFit(){
   if(!F.length)sub=fit.ovr&&fit.ovr[TK]===-1?"Heute frei: Training um einen Tag verschoben.":"Ruhetag. Keine Übungen geplant.";
   else{
     let n=0,x=0;for(const e of F)for(const r of rowsFor(TK,e)){n++;if(r.d)x++}
-    const w=trOn()?(trDay(TK)?(trDay(TK).quelle==="joker"?"Joker eingesetzt":"Watch-Training bestätigt"):TR.offen&&TR.offen.tag===TK?"Kalorien bestätigen":TR.start?"Training läuft":"Watch-Training fehlt"):"";
+    const w=trOn()?(trDay(TK)?(trDay(TK).quelle==="joker"?"Joker eingesetzt":"Watch-Training erkannt"):TR.start?"Training läuft":"Watch-Training fehlt"):"";
     sub=`${x}/${n} Sätze${w?" · "+w:""}`;
   }
   const wg=typeof wgDue==="function"&&wgDue()?`<button type="button" class="card next inb" data-wg="1" style="--c:var(--fit)"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><path d="M8 9.5a5.5 5.5 0 0 1 8 0M12 9.7l1.4-2"/></svg></span><p><b>Wiegetag</b><small>Gewicht eintragen${fit.gewicht.ziel?" · Ziel "+kg1(fit.gewicht.ziel)+" kg":""}</small></p><span class="chev" aria-hidden="true">›</span></button>`:"";
@@ -2563,7 +2554,7 @@ function buildHinweise(){
   }
   return out;
 }
-const backup=()=>{const n=new Date();return {format:"lernplan-sicherung",version:1,app:"Optimus 2.8",exportiert:`${fmt(n)} ${hm(n)}`,daten:{abgehakt:done,plaene:plans,aufgaben,einstellungen:EIN,kalender:cal,fitness:fit,agenda:buildAgenda(),hinweise:buildHinweise()}}};
+const backup=()=>{const n=new Date();return {format:"lernplan-sicherung",version:1,app:"Optimus 2.9",exportiert:`${fmt(n)} ${hm(n)}`,daten:{abgehakt:done,plaene:plans,aufgaben,einstellungen:EIN,kalender:cal,fitness:fit,agenda:buildAgenda(),hinweise:buildHinweise()}}};
 $("dx-exp").addEventListener("click",async()=>{
   const name=`Optimus-Sicherung-${TK}.json`,data=JSON.stringify(backup(),null,2);
   const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
@@ -2930,10 +2921,10 @@ function renderSperre(){
   if(u&&!trFirst){trFirst=true;trFetch()}
 }
 for(const b of document.querySelectorAll("[data-apcopy]"))b.addEventListener("click",async()=>{
-  const ev=b.dataset.apcopy,u=SY.sperre?SY.url+fnPath+"?training="+encodeURIComponent(SY.sperre)+"&ev="+ev+(ev==="kcal"?"&wert=":""):"";
+  const ev=b.dataset.apcopy,u=SY.sperre?SY.url+fnPath+"?training="+encodeURIComponent(SY.sperre)+"&ev="+ev:"";
   if(!u)return;
-  const n={start:"Start",ende:"Ende",von:"Von",bis:"Bis",kcal:"Kalorien"}[ev];
-  const wo={start:"in der Automation «Beginnt» einsetzen",ende:"in der Automation «Endet» einsetzen",von:"in «Training bestätigen» bei der 1. Aktion einsetzen",bis:"in «Training bestätigen» bei der 2. Aktion einsetzen",kcal:"in «Training bestätigen» bei der 6. Aktion einsetzen und direkt dahinter «Gerundete Zahl» einfügen"}[ev];
+  const n={start:"Start",ende:"Ende"}[ev];
+  const wo={start:"in der Automation «Beginnt» einsetzen",ende:"in der Automation «Endet» einsetzen"}[ev];
   try{await navigator.clipboard.writeText(u);apMsg(`${n}-Link kopiert. Jetzt ${wo}.`)}
   catch(x){const f=$("ap-url");f.hidden=false;f.dataset.alt="1";f.value=u;f.focus();f.select();apMsg(`Kopieren ging nicht automatisch: ${n}-Link steht im Feld oben, markieren und kopieren.`,true)}
 });
@@ -2964,7 +2955,7 @@ $("ap-chk").addEventListener("click",async()=>{
   }catch(e){apMsg("Die Supabase-Funktion ist nicht erreichbar.",true)}
 });
 
-/* ===== Watch-Training: Sätze erst nach bestätigtem Krafttraining ===== */
+/* ===== Watch-Training: Sätze erst nach einem Watch-Training (jede Art, ab 15 Min); das Ende-Signal gibt sofort frei ===== */
 var TR=null,TR_READY=false,trBusy=null,trJokerArm=0,trNote="",trNoteT=null;
 const LSTR="lernplan-training-v1";
 try{TR=JSON.parse(localStorage.getItem(LSTR))||null}catch(x){TR=null}
@@ -2974,7 +2965,7 @@ function trLocked(k){return trOn()&&!trDay(k)}
 const trHm=iso=>{const d=new Date(iso);return isNaN(d)?"–":hm(d)};
 function trSet(r){
   const before=FD?trLocked(FD):false;
-  TR={aktiv:!!r.aktiv,mindest:r.mindest||15,kcalMin:r.kcalMin||100,tage:r.tage||{},start:r.start||null,offen:r.offen||null,letzte:r.letzte||null,jokerTag:r.jokerTag||null,jokerAb:r.jokerAb||"",uid:SY.uid,at:Date.now()};
+  TR={aktiv:!!r.aktiv,mindest:r.mindest||15,tage:r.tage||{},start:r.start||null,offen:null,letzte:r.letzte||null,jokerTag:r.jokerTag||null,jokerAb:r.jokerAb||"",uid:SY.uid,at:Date.now()};
   try{localStorage.setItem(LSTR,JSON.stringify(TR))}catch(x){}
   const vorher=wasAllDone;
   if(trLocked(FD)!==before)renderFit();else{renderTr();renderFitHead()}
@@ -2996,16 +2987,15 @@ function renderTr(){
   if(!TR_READY)return;
   const box=$("ftr");
   if(!trOn()||!exFor(FD).length&&!trDay(FD)){box.hidden=true;box.innerHTML="";return}
-  const k=FD,d=trDay(k),today=k===TK,L=TR.letzte,km=TR.kcalMin||100,o=TR.offen&&TR.offen.tag===k?TR.offen:null;
+  const k=FD,d=trDay(k),today=k===TK,L=TR.letzte;
   const lHeute=L&&keyOf(new Date(L.zeit))===TK;
   let cls="",title="",sub="",btns="";
-  if(d&&d.quelle==="watch"){cls="ok";title="Krafttraining bestätigt";sub=`${d.min} Min${d.kcal!=null?" · "+d.kcal+" kcal":""} · ${trHm(d.von)}–${trHm(d.bis)}`}
+  if(d&&d.quelle==="watch"){cls="ok";title="Watch-Training erkannt";sub=`${d.min} Min · ${trHm(d.von)}–${trHm(d.bis)} · Abhaken freigegeben`}
   else if(d){cls="ok";title="Joker eingesetzt";sub=`Fitness zählt ${today?"heute":"an diesem Tag"} als erledigt.`}
-  else if(today&&TR.start){cls="run";title="Training läuft";sub=`Seit ${trHm(TR.start)} · zählt ab ${TR.mindest} Min und ${km} kcal.`}
-  else if(o){cls="run";title=`Training erkannt: ${o.min} Min`;sub=(lHeute&&L.art==="kcal-tief"?`Letzte Prüfung: ${L.kcal} von ${km} kcal.`:`Jetzt die Kalorien bestätigen (ab ${km} kcal).`);btns+=`<button type="button" class="btn fit sm" data-kcal="1">Kalorien bestätigen</button>`}
+  else if(today&&TR.start){cls="run";title="Training läuft";sub=`Seit ${trHm(TR.start)} · zählt ab ${TR.mindest} Min. Sobald du es auf der Watch beendest, ist Abhaken frei.`}
   else if(k>TK){title="Noch nicht trainiert";sub="Sätze lassen sich nach dem Watch-Training abhaken."}
   else if(!today){title="Kein Watch-Training";sub="An diesem Tag wurde kein Training bestätigt."}
-  else{title="Noch kein Krafttraining";sub=(lHeute?(L.art==="kurz"?`Letztes Training zu kurz: ${L.min} Min. `:L.art==="ohne-start"?"Ende ohne Start empfangen. ":""):"")+`Abhaken nach einem Watch-Training ab ${TR.mindest} Min und ${km} kcal.`}
+  else{title="Noch kein Watch-Training";sub=(lHeute?(L.art==="kurz"?`Letztes Training zu kurz: ${L.min} Min. `:L.art==="ohne-start"?"Ende ohne Start empfangen, Automation «Beginnt» prüfen. ":""):"")+`Abhaken nach einem beliebigen Watch-Training ab ${TR.mindest} Min.`}
   if(!d&&today&&!TR.start&&exFor(k).length)btns+=TR.jokerTag?"":`<button type="button" class="btn tint sm" data-joker="1">Joker einsetzen</button>`;
   btns+=`<button type="button" class="lnk" data-trr="1">Aktualisieren</button>`;
   const jn=!d&&today&&TR.jokerTag?`<p class="note">Joker dieser Woche schon eingesetzt (${shortDay(TR.jokerTag)}). Nächster ab ${TR.jokerAb?shortDay(TR.jokerAb):"Montag"}.</p>`:"";
@@ -3018,14 +3008,13 @@ async function trGate(t){
   trSay("Prüfe, ob die Watch ein Training gemeldet hat …");
   await trFetch();
   if(!trLocked(FD)){trNote="";const n=document.getElementById(id);if(n&&!n.checked){n.checked=true;n.dispatchEvent(new Event("change",{bubbles:true}))}renderTr();return}
-  trSay(TR&&TR.start?"Das Training läuft noch. Beende es zuerst auf der Watch.":TR&&TR.offen&&TR.offen.tag===FD?"Bestätige zuerst die Kalorien.":`Noch kein Krafttraining ab ${TR?TR.mindest:15} Min und ${TR&&TR.kcalMin||100} kcal.`);
+  trSay(TR&&TR.start?"Das Training läuft noch. Beende es zuerst auf der Watch.":`Noch kein Watch-Training ab ${TR?TR.mindest:15} Min.`);
   const box=$("ftr");box.classList.remove("nudge");void box.offsetWidth;box.classList.add("nudge");
   try{box.scrollIntoView({block:"nearest",behavior:reducedMotion()?"auto":"smooth"})}catch(x){}
 }
 $("ftr").addEventListener("click",async ev=>{
   const b=ev.target.closest("button");if(!b)return;
   if(b.dataset.trr){b.disabled=true;await trFetch();trSay(navigator.onLine===false?"Offline: letzter bekannter Stand.":"Aktualisiert.");return}
-  if(b.dataset.kcal){trSay("«Training bestätigen» startet. Danach zurückkehren, der Stand lädt automatisch.");location.href="shortcuts://run-shortcut?name="+encodeURIComponent("Training bestätigen");return}
   if(b.dataset.joker){
     if(Date.now()-trJokerArm>6000){trJokerArm=Date.now();b.textContent="Wirklich? Joker einsetzen";return}
     trJokerArm=0;b.disabled=true;
@@ -3521,7 +3510,7 @@ for(const b of document.querySelectorAll("[data-sccopy]"))b.addEventListener("cl
 });
 function widgetScript(){
   const u=scUrl("widget"),app=location.origin+location.pathname+"#heute";
-  return `// Optimus-Widget für Scriptable (Optimus 2.8)
+  return `// Optimus-Widget für Scriptable (Optimus 2.9)
 // Entwurf, auf dem iPhone noch nicht getestet. Geschrieben für Scriptable 1.7.
 // Enthält deinen persönlichen Link: nicht weitergeben.
 const URL_DATEN = ${JSON.stringify(u)};
