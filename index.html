@@ -126,7 +126,7 @@ body.ready .app{opacity:1;transform:none;transition:opacity .45s var(--ease),tra
 .x:active{background:var(--fill);color:var(--red)}
 .tm{flex:none;width:52px;font-weight:700;font-size:16px;line-height:1.1;font-variant-numeric:tabular-nums}
 .tm small{display:block;font-weight:500;font-size:13px;color:var(--mute);margin-top:2px}
-.tm.ad{font-size:12px;font-weight:700;color:var(--cal);text-transform:uppercase;letter-spacing:.03em}
+.tm.ad{font-size:11px;font-weight:700;color:var(--cal);text-transform:uppercase;letter-spacing:0;line-height:1.15;overflow-wrap:anywhere;hyphens:manual}
 .addrow{display:flex;align-items:center;gap:14px;width:100%;min-height:52px;border:0;background:none;padding:0 16px;color:var(--cal);font-size:17px;border-top:.5px solid var(--line);text-align:left}
 .addrow b{width:26px;height:26px;border-radius:50%;background:var(--cal);color:#fff;display:grid;place-items:center;font-size:20px;font-weight:500;line-height:1}
 .rows+.addrow,.empty+.addrow{border-top:.5px solid var(--line)}
@@ -307,7 +307,7 @@ details.fold.wkd>summary::after{margin-left:10px}
 .uph:first-child{padding-top:14px}
 .uprow{display:flex;gap:12px;align-items:baseline;padding:8px 16px;font-size:16px;width:100%;border:0;background:none;text-align:left;color:inherit;font-family:inherit;line-height:1.38;cursor:pointer}
 .uprow .tm{flex:none;width:62px;font-size:15px}
-.uprow .tm.ad{font-size:11px;padding-top:3px}
+.uprow .tm.ad{font-size:11px;padding-top:3px;letter-spacing:0}
 .uprow>span:last-child{flex:1;overflow-wrap:anywhere}
 .uprow span small{display:block;font-size:13px;color:var(--mute)}
 .imprt{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;border:0;background:var(--card);border-radius:16px;padding:0 16px;font-size:16px;font-weight:600;color:var(--cal);box-shadow:var(--shadow);margin-top:18px}
@@ -490,7 +490,7 @@ fieldset:disabled .fr input{opacity:1;color:var(--ink)}
 .tg input:focus-visible+i{outline:3px solid var(--cal);outline-offset:2px}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:var(--fill);border-radius:11px;padding:2px;gap:2px;flex:1}
 .seg button{border:0;background:none;min-height:34px;border-radius:9px;font-size:14px;font-weight:600;color:var(--ink);padding:0 6px}
-.seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 4px rgba(0,0,0,.14)}
+.seg button[aria-pressed=true]{background:#fff;color:#0b0b0c;box-shadow:0 1px 4px rgba(0,0,0,.14)}
 .fr.segr{padding:8px 10px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;padding:12px 14px}
 .chip{position:relative}
@@ -1227,7 +1227,7 @@ window.__splashHide=go;s.addEventListener("click",go);setTimeout(go,rm?450:1250)
       <p class="hint" id="st"></p>
     </div>
   </div>
-  <p class="ver">Optimus 3.1</p>
+  <p class="ver">Optimus 3.1.1</p>
 </div></div>
 
 <div class="rw" id="rw" role="dialog" aria-modal="true" aria-labelledby="rw-t" hidden>
@@ -1905,11 +1905,11 @@ function findEv(evid){
 }
 function timeCell(o){
   const e=o.e,k=o.k;
-  if(!e.st)return `<span class="tm ad">${e.ed>e.sd?"mehrtägig":"ganztägig"}</span>`;
+  if(!e.st)return `<span class="tm ad">${e.ed>e.sd?"mehr&shy;tägig":"ganz&shy;tägig"}</span>`;
   if(e.sd===e.ed)return `<span class="tm">${e.st}${e.et&&e.et!==e.st?`<small>${e.et}</small>`:""}</span>`;
   if(k===e.sd)return `<span class="tm">${e.st}<small>…</small></span>`;
   if(k===e.ed)return `<span class="tm"><small>bis</small>${e.et||"–"}</span>`;
-  return `<span class="tm ad">ganztägig</span>`;
+  return `<span class="tm ad">ganz&shy;tägig</span>`;
 }
 function calRow(o,ctx){
   const e=o.e,on=!!done[o.id];
@@ -1955,7 +1955,7 @@ function renderUpcoming(){
   for(let i=1;i<=14&&n<14;i++){
     const k=addDay(TK,i),l=calDay(k).filter(o=>o.k===o.e.sd||(i===1&&o.e.sd<k));
     if(!l.length)continue;
-    h+=`<div class="uph">${i===1?"Morgen · ":""}${longDay(k)}</div>`+l.slice(0,6).map(o=>{n++;const e=o.e,sub=[e.ed>e.sd?"bis "+shortDay(e.ed):"",e.loc].filter(Boolean).join(" · ");return `<button type="button" class="uprow" data-ev="${e.id}" data-k="${o.k}">${e.st&&o.k===e.sd?`<span class="tm">${e.st}</span>`:`<span class="tm ad">${e.ed>e.sd?"mehrtägig":"ganztägig"}</span>`}<span>${esc(e.t)}${sub?`<small>${esc(sub)}</small>`:""}</span></button>`}).join("");
+    h+=`<div class="uph">${i===1?"Morgen · ":""}${longDay(k)}</div>`+l.slice(0,6).map(o=>{n++;const e=o.e,sub=[e.ed>e.sd?"bis "+shortDay(e.ed):"",e.loc].filter(Boolean).join(" · ");return `<button type="button" class="uprow" data-ev="${e.id}" data-k="${o.k}">${e.st&&o.k===e.sd?`<span class="tm">${e.st}</span>`:`<span class="tm ad">${e.ed>e.sd?"mehr&shy;tägig":"ganz&shy;tägig"}</span>`}<span>${esc(e.t)}${sub?`<small>${esc(sub)}</small>`:""}</span></button>`}).join("");
   }
   $("k-up").innerHTML=h||`<p class="empty">Keine Termine in den nächsten zwei Wochen.</p>`;
 }
@@ -2626,7 +2626,7 @@ function buildHinweise(){
   }
   return out;
 }
-const backup=()=>{const n=new Date();return {format:"lernplan-sicherung",version:1,app:"Optimus 3.1",exportiert:`${fmt(n)} ${hm(n)}`,daten:{abgehakt:done,plaene:plans,aufgaben,einstellungen:EIN,kalender:cal,fitness:fit,agenda:buildAgenda(),hinweise:buildHinweise()}}};
+const backup=()=>{const n=new Date();return {format:"lernplan-sicherung",version:1,app:"Optimus 3.1.1",exportiert:`${fmt(n)} ${hm(n)}`,daten:{abgehakt:done,plaene:plans,aufgaben,einstellungen:EIN,kalender:cal,fitness:fit,agenda:buildAgenda(),hinweise:buildHinweise()}}};
 $("dx-exp").addEventListener("click",async()=>{
   const name=`Optimus-Sicherung-${TK}.json`,data=JSON.stringify(backup(),null,2);
   const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
@@ -3587,7 +3587,7 @@ $("sc-applink").addEventListener("click",async()=>{
 });
 function widgetScript(){
   const u=scUrl("widget"),app=location.origin+location.pathname+"#heute";
-  return `// Optimus-Widget für Scriptable (Optimus 3.1)
+  return `// Optimus-Widget für Scriptable (Optimus 3.1.1)
 // Entwurf, auf dem iPhone noch nicht getestet. Geschrieben für Scriptable 1.7.
 // Enthält deinen persönlichen Link: nicht weitergeben.
 const URL_DATEN = ${JSON.stringify(u)};
