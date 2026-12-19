@@ -1,6 +1,6 @@
 /* Optimus – Service Worker für den Offline-Modus.
    Bei jeder neuen Version der Seite CACHE hochzählen (z. B. lernplan-v2). */
-const CACHE = "optimus-v14";
+const CACHE = "optimus-v16";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./apple-touch-icon.png", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", e => {

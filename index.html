@@ -584,7 +584,49 @@ button.chip2{border:0;font-family:inherit;cursor:pointer}
 .slt .bar{grid-column:1/-1;height:8px;border-radius:4px;background:var(--fill);overflow:hidden}
 .slt .bar i{display:block;height:100%;border-radius:4px;background:var(--learn)}
 .slt small{grid-column:1/-1;font-size:13px;color:var(--mute)}
+.sl3{margin-bottom:8px}.sl3 .stat b{font-size:24px}.sl3 .stat b small{font-size:14px;font-weight:700;color:var(--mute)}
+#sl-f:empty,#sl-r:empty,#sl-st:empty{display:none}
+.slr{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:.5px solid var(--line);font-size:15px}
+.slr:first-of-type{margin-top:8px}
+.slr em{font-style:normal;color:var(--mute);text-align:right;font-variant-numeric:tabular-nums}
+.slr b.up{color:var(--green)}.slr b.dn{color:var(--red)}
+#sl-n .phero{font-size:36px}
+#sl-bv,#bv-go{margin-top:14px}
+.slc{margin-top:14px}.slc summary{font-weight:700;cursor:pointer;min-height:24px}
+.slc p,.slc li{font-size:14px;line-height:1.45}.slc ul{margin:4px 0 8px;padding-left:20px}
+.bvl{padding:0 14px}
+.bvr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 8px;padding:12px 0;border-top:.5px solid var(--line)}
+.bvr:first-child{border-top:0}
+.bvr p{grid-column:1/-1;margin:0;display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+.bvr p small{color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
+.bvr label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mute)}
+.bvr input,#bv-ziel{font-size:17px;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--fill);color:var(--ink);padding:0 10px;width:100%;box-sizing:border-box}
+#bv-ziel,#bv-max{width:auto;flex:1;text-align:right;border:0;background:none;font-size:17px;min-height:40px;color:var(--ink)}
+.bvr input.bad,#bv-ziel.bad,#bv-max.bad{border:1px solid var(--red);box-shadow:0 0 0 2px color-mix(in srgb,var(--red) 25%,transparent)}
 #sl-ch svg{display:block;font-family:inherit}
+.bdh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 2px 10px}.bdh .hint{margin:0;flex:1}
+.bd3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.bdt{background:var(--card);border:0;border-radius:20px;box-shadow:var(--shadow);padding:14px 6px 12px;display:flex;flex-direction:column;align-items:center;gap:10px;color:var(--ink);min-width:0}
+.bdl{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+@media (max-width:360px){.bdl{font-size:10px;letter-spacing:.06em}.bdl svg{display:none}.bdr b{font-size:23px}}
+.bdl svg{width:15px;height:15px;flex:none}
+.bdr{position:relative;width:min(100%,96px);aspect-ratio:1;display:grid;place-items:center}
+.bdr svg{position:absolute;inset:0;width:100%;height:100%}
+.bdr .bg{fill:none;stroke:var(--fill);stroke-width:7}
+.bdr .fg{fill:none;stroke-width:7;stroke-linecap:round}
+.bdr b{font-size:26px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1;margin-top:-6px}
+.bdr em{position:absolute;bottom:24%;font-style:normal;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+.bdr em.up{color:var(--green)}.bdr em.dn{color:var(--red)}
+.bdday{margin:10px 4px 14px;font-size:13px;color:var(--mute)}.bdday .lnk{font-size:13px;padding:0}
+.bhmh{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.bhmh h3{margin:0;font-size:17px}
+.bhml{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--mute)}
+.bhml i{width:11px;height:11px;border-radius:3px;display:inline-block}
+#bd-hm svg{display:block;font-family:inherit;max-width:100%}
+.hmm,.hmd{font-size:10px;fill:var(--mute)}
+.rc{cursor:pointer}.rz0{fill:var(--fill);background:var(--fill)}.rz1{fill:var(--red);background:var(--red)}.rz2{fill:var(--gold);background:var(--gold)}.rz3{fill:var(--green);background:var(--green)}
+.rc.sel{stroke:var(--ink);stroke-width:2}
+#bd-cap{margin:8px 0 0;font-variant-numeric:tabular-nums}
 #sl-ch .slb{fill:color-mix(in srgb,var(--learn) 55%,var(--card))}
 #sl-ch .slb.now{fill:var(--learn)}
 #sl-ch .sl0{stroke:var(--line);stroke-width:2}
@@ -745,13 +787,21 @@ window.__splashHide=go;s.addEventListener("click",go);setTimeout(go,rm?450:1250)
   <!-- ===== Fitness ===== -->
   <section class="view" id="v-fitness" aria-label="Fitness" hidden>
     <div class="lt"><p class="eyebrow" id="f-sub">Übungen nach Wochentag</p><h1>Fitness</h1></div>
-    <div class="seg fseg" id="f-seg" role="group" aria-label="Ansicht"><button type="button" data-fs="train" aria-pressed="true">Training</button><button type="button" data-fs="prog" aria-pressed="false">Fortschritt</button></div>
+    <div class="seg fseg" id="f-seg" role="group" aria-label="Ansicht"><button type="button" data-fs="train" aria-pressed="true">Training</button><button type="button" data-fs="prog" aria-pressed="false">Fortschritt</button><button type="button" data-fs="body" aria-pressed="false">Körper</button></div>
     <div id="f-train">
       <div class="wk7" id="f-week" role="group" aria-label="Tag dieser Woche wählen"></div>
       <div class="card ftr" id="ftr" hidden aria-live="polite"></div>
       <div id="f-vs"></div>
       <div id="f-list"></div>
       <div class="fsum" id="f-sum"></div>
+    </div>
+    <div id="f-body" hidden>
+      <div class="bdh"><p class="hint" id="bd-stand"></p><button type="button" class="btn tint sm" id="bd-upd">Aktualisieren</button></div>
+      <div class="bd3" id="bd-rings"></div>
+      <p class="bdday" id="bd-day"></p>
+      <div class="card bhm"><div class="bhmh"><h3>Recovery Heatmap</h3><span class="bhml" aria-hidden="true">Weniger<i class="rz0"></i><i class="rz1"></i><i class="rz2"></i><i class="rz3"></i>Mehr</span></div>
+        <div id="bd-hm"></div><p class="hint" id="bd-cap" aria-live="polite"></p>
+        <p class="hint" style="margin:4px 0 0">Rot 0–33 %, Gelb 34–66 %, Grün 67–100 % Recovery. Tippe auf ein Feld für den Tag.</p></div>
     </div>
     <div id="f-prog" hidden>
       <div class="seg prange" id="p-range" role="group" aria-label="Zeitraum der Grafiken"><button type="button" data-r="3">3 Monate</button><button type="button" data-r="6">6 Monate</button><button type="button" data-r="12">1 Jahr</button><button type="button" data-r="all">Alles</button></div>
@@ -923,10 +973,25 @@ window.__splashHide=go;s.addEventListener("click",go);setTimeout(go,rm?450:1250)
 <div class="sw" id="sh-sl" role="dialog" aria-modal="true" aria-labelledby="sh-sl-t" hidden><div class="sbd" data-close></div><div class="sh">
   <button type="button" class="grab" data-close aria-label="Schliessen"></button>
   <div class="shh"><h2 id="sh-sl-t">Schlaf</h2><button type="button" class="lnk" data-close><b>Fertig</b></button></div>
-  <div class="card"><p class="plab">Optimus-Schlafwert</p><p class="phero" id="sl-w"></p><p class="psub" id="sl-s"></p><div id="sl-teile"></div></div>
-  <div class="sec"><h2>Letzte 14 Nächte</h2></div>
+  <div id="sl-top"></div>
+  <div class="card" id="sl-f"></div>
+  <div class="card" id="sl-r"></div>
+  <div class="card" id="sl-st"></div>
+  <div class="sec"><h2>Letzte 14 Tage</h2></div>
+  <div class="seg" id="sl-seg" role="group" aria-label="Wert im Verlauf" style="margin-bottom:10px"><button type="button" data-slm="S" aria-pressed="true">Sleep</button><button type="button" data-slm="R" aria-pressed="false">Recovery</button><button type="button" data-slm="St" aria-pressed="false">Strain</button></div>
   <div class="card" id="sl-ch"></div>
-  <p class="hint">Eigene Berechnung aus deinen Health-Schlafdaten nach Apples Gewichtung: Dauer bis 50, Einschlafzeit bis 30, Unterbrechungen bis 20 Punkte. Apples genaue Formel ist nicht öffentlich; der Wert weicht deshalb vom Schlafwert der Apple Watch ab. Die Daten kommen mit dem Kurzbefehl «Guten Morgen Optimus».</p>
+  <button type="button" class="btn tint wide" id="sl-bv">Bevel-Abgleich</button>
+  <details class="card slc"><summary>So rechnet Optimus</summary><div id="sl-calc"></div></details>
+</div></div>
+
+<div class="sw" id="sh-bv" role="dialog" aria-modal="true" aria-labelledby="sh-bv-t" hidden><div class="sbd" data-close></div><div class="sh">
+  <button type="button" class="grab" data-close aria-label="Schliessen"></button>
+  <div class="shh"><button type="button" class="lnk" data-close>Abbrechen</button><h2 id="sh-bv-t" style="text-align:center">Bevel-Abgleich</h2><span></span></div>
+  <p class="hint" style="margin:0 4px 12px">Trag für jede Nacht die Werte aus Bevel ein (Datum = Aufwachtag). Leere Felder zählen nicht. Ab 5 Nächten passt Optimus die Gewichtung an Bevel an.</p>
+  <div class="fg"><label class="fr"><span>Schlafziel wie in Bevel</span><input type="text" id="bv-ziel" inputmode="decimal" placeholder="automatisch"></label><label class="fr"><span>Maximalpuls</span><input type="text" id="bv-max" inputmode="numeric" placeholder="automatisch"></label></div>
+  <div class="card bvl" id="bv-list"></div>
+  <button type="button" class="btn fit wide" id="bv-go">Speichern und angleichen</button>
+  <p class="hint" id="bv-msg" aria-live="polite" style="margin:10px 4px 0"></p>
 </div></div>
 
 <!-- ===== Sheet: Übung ===== -->
@@ -1081,17 +1146,22 @@ window.__splashHide=go;s.addEventListener("click",go);setTimeout(go,rm?450:1250)
           </ol>
         </details>
         <details class="ish"><summary>«Guten Morgen Optimus» (Siri, mit Schlaf)</summary>
-          <p>Liest Wetter, Schlaf, Termine, Lernpunkte, Aufgaben und Prüfungs-Countdown vor. Der Schlaf erscheint danach auch auf «Heute».</p>
+          <p>Liest Wetter, Schlaf, Termine, Lernpunkte, Aufgaben und Prüfungs-Countdown vor. Optimus rechnet dabei Schlafwert, Erholung und Schlafbedarf nach Bevels Faktoren.</p>
           <div class="btns"><button type="button" class="btn sm" data-sccopy="morgen">Guten-Morgen-Link kopieren</button></div>
           <ol>
-            <li>Neuer Kurzbefehl <code>Guten Morgen Optimus</code>.</li>
-            <li>«Gesundheitsproben suchen»: Typ «Schlafanalyse», «Startdatum» · «ist in den letzten» · <code>16</code> «Stunden».</li>
-            <li>«Mit jedem wiederholen», darin «Text»: Startdatum | Enddatum | Wert (Daten als «ISO 8601» mit Zeit).</li>
-            <li>«Text kombinieren» mit «Neue Zeile».</li>
-            <li>«Inhalte von URL abrufen» mit dem Link → «Mehr anzeigen»: Methode «POST», Anfragetext «JSON», «Neues Feld» → «Text», Schlüssel <code>text</code>, Wert «Kombinierter Text».</li>
-            <li>«Text sprechen» mit «Inhalte von URL». Einmal mit ▶ testen und Health-Zugriff erlauben.</li>
+            <li>Neuer Kurzbefehl <code>Guten Morgen Optimus</code>. Erste Aktion «Zahl»: <code>30</code>, dann «Variable festlegen»: <code>Stunden</code>.</li>
+            <li>«Gesundheitsproben suchen»: Typ «Schlafanalyse», «Startdatum» · «ist in den letzten» · Variable «Stunden» · «Stunden».</li>
+            <li>«Mit jedem wiederholen», darin «Text»: <code>S</code> | Startdatum | Enddatum | Wert (Daten als «ISO 8601» mit Zeit).</li>
+            <li>Gleich für «Herzfrequenz» mit <code>HF</code>; in der Suche zusätzlich «Gruppieren nach» · «Minute».</li>
+            <li>Gleich für «Herzfrequenzvariabilität» (<code>HRV</code>), «Atemfrequenz» (<code>AF</code>) und «Blutsauerstoff» (<code>O2</code>), ohne Gruppieren.</li>
+            <li>«Text» mit den fünf «Wiederholungsergebnissen», jedes auf einer eigenen Zeile.</li>
+            <li>«Inhalte von URL abrufen» mit dem Link → «Mehr anzeigen»: Methode «POST», Anfragetext «JSON», «Neues Feld» → «Text», Schlüssel <code>text</code>, Wert: der Text aus Schritt 6.</li>
+            <li>«Text sprechen» mit «Inhalte von URL». Einmal mit ▶ testen und den Health-Zugriff für alle fünf Typen erlauben.</li>
           </ol>
+          <p><b>Verlauf-Import (einmalig):</b> Zahl in Schritt 1 auf <code>400</code> setzen (rund 16 Tage), den Kurzbefehl in der Kurzbefehle-App bei entsperrtem iPhone ausführen und warten, bis er spricht. Danach wieder <code>30</code> einsetzen. Dann im Schlaf-Fenster «Bevel-Abgleich» öffnen und die Bevel-Werte eintragen.</p>
           <p>Health-Daten sind nur bei entsperrtem iPhone lesbar. Wetter-Ort unter «Sekretär» wählen.</p>
+          <p><b>«Health an Optimus» (für den Knopf «Aktualisieren» unter Fitness → Körper):</b> «Guten Morgen Optimus» lange drücken → «Duplizieren», umbenennen in <code>Health an Optimus</code>, die letzte Aktion «Text sprechen» löschen und dafür «URL öffnen» mit dem Optimus-Link einsetzen. So zählt Strain auch tagsüber mit.</p>
+          <div class="btns"><button type="button" class="btn sm" id="sc-applink">Optimus-Link kopieren</button><button type="button" class="btn sm" data-sl="1">Details und Bevel-Abgleich</button></div>
         </details>
         <details class="ish"><summary>«Optimus fragen» (Siri, KI)</summary>
           <p>Fragen wie «Was steht morgen an?» oder Aufträge wie «Verschiebe Mathe Kapitel 5 auf Freitag». Aufträge übernimmt Optimus beim nächsten Öffnen. Braucht den KI-Schlüssel in Supabase.</p>
@@ -1157,7 +1227,7 @@ window.__splashHide=go;s.addEventListener("click",go);setTimeout(go,rm?450:1250)
       <p class="hint" id="st"></p>
     </div>
   </div>
-  <p class="ver">Optimus 2.9</p>
+  <p class="ver">Optimus 3.1</p>
 </div></div>
 
 <div class="rw" id="rw" role="dialog" aria-modal="true" aria-labelledby="rw-t" hidden>
@@ -1412,6 +1482,8 @@ let VIEW="heute";
 function showView(v,keepScroll){
   if(v==="lernplan")v="heute";
   if(v==="fortschritt"){FSUB="prog";v="fitness"}
+  if(v==="koerper"){FSUB="body";v="fitness"}
+  $("fab").hidden=false;
   if(!VIEWS.includes(v))v="heute";
   const changed=v!==VIEW;VIEW=v;
   for(const n of VIEWS)$("v-"+n).hidden=n!==v;
@@ -1429,7 +1501,7 @@ function showView(v,keepScroll){
 function onScroll(){$("nav").classList.toggle("solid",window.scrollY>36)}
 window.addEventListener("scroll",onScroll,{passive:true});
 for(const b of document.querySelectorAll(".tab"))b.addEventListener("click",()=>{if(b.dataset.v===VIEW){window.scrollTo({top:0,behavior:reducedMotion()?"auto":"smooth"});return}showView(b.dataset.v)});
-window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(VIEWS.includes(h)||h==="lernplan"||h==="fortschritt")showView(h)});
+window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(VIEWS.includes(h)||h==="lernplan"||h==="fortschritt"||h==="koerper")showView(h)});
 document.addEventListener("click",e=>{const g=e.target.closest&&e.target.closest("[data-go]");if(g&&!g.closest(".sw"))showView(g.dataset.go)});
 
 /* ===== Heute ===== */
@@ -1493,7 +1565,7 @@ function renderNext(){
 function renderChips(){
   const out=[];
   if(WX&&WX.k===TK)out.push(`<span class="chip2" title="Wetter ${esc(WX.ort)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${wxIcon(WX.code)}</svg>${esc(WX.ort)} · ${WX.min}° / ${WX.max}°${WX.regen!=null&&WX.regen>=30?` · ${WX.regen} %`:""}</span>`);
-  if(SLEEP&&SLEEP.k===TK&&SLEEP.min)out.push(`<button type="button" class="chip2" data-sl="1" aria-label="Schlaf: Details"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>${Math.floor(SLEEP.min/60)} h ${pad(SLEEP.min%60)} min${SLEEP.wert!=null?` · Schlafwert ${SLEEP.wert}`:" Schlaf"}</button>`);
+  if(SLEEP&&SLEEP.k===TK&&SLEEP.min)out.push(`<button type="button" class="chip2" data-body="1" aria-label="Sleep, Recovery und Strain anzeigen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>${SLEEP.wert!=null?`Sleep ${SLEEP.wert}${SLEEP.erholung!=null?` · Recovery ${SLEEP.erholung} %`:""}${SLEEP.strain!=null?` · Strain ${SLEEP.strain} %`:""}`:`${Math.floor(SLEEP.min/60)} h ${pad(SLEEP.min%60)} min Schlaf`}</button>`);
   $("h-chips").innerHTML=out.join("");$("h-chips").hidden=!out.length;
 }
 function renderHeuteLists(){
@@ -2554,7 +2626,7 @@ function buildHinweise(){
   }
   return out;
 }
-const backup=()=>{const n=new Date();return {format:"lernplan-sicherung",version:1,app:"Optimus 2.9",exportiert:`${fmt(n)} ${hm(n)}`,daten:{abgehakt:done,plaene:plans,aufgaben,einstellungen:EIN,kalender:cal,fitness:fit,agenda:buildAgenda(),hinweise:buildHinweise()}}};
+const backup=()=>{const n=new Date();return {format:"lernplan-sicherung",version:1,app:"Optimus 3.1",exportiert:`${fmt(n)} ${hm(n)}`,daten:{abgehakt:done,plaene:plans,aufgaben,einstellungen:EIN,kalender:cal,fitness:fit,agenda:buildAgenda(),hinweise:buildHinweise()}}};
 $("dx-exp").addEventListener("click",async()=>{
   const name=`Optimus-Sicherung-${TK}.json`,data=JSON.stringify(backup(),null,2);
   const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
@@ -3508,9 +3580,14 @@ for(const b of document.querySelectorAll("[data-sccopy]"))b.addEventListener("cl
   try{await navigator.clipboard.writeText(txt);say("sc-st",`${n} kopiert.`)}
   catch(x){const f=$("sc-tx");f.hidden=false;f.value=txt;f.focus();f.select();say("sc-st",`Kopieren ging nicht automatisch: ${n} steht im Feld, markieren und kopieren.`,true)}
 });
+$("sc-applink").addEventListener("click",async()=>{
+  const txt=location.origin+location.pathname+"#koerper";
+  try{await navigator.clipboard.writeText(txt);say("sc-st","Optimus-Link kopiert. Im Kurzbefehl «Health an Optimus» bei «URL öffnen» einsetzen.")}
+  catch(x){const f=$("sc-tx");f.hidden=false;f.value=txt;f.focus();f.select();say("sc-st","Kopieren ging nicht automatisch: Optimus-Link steht im Feld.",true)}
+});
 function widgetScript(){
   const u=scUrl("widget"),app=location.origin+location.pathname+"#heute";
-  return `// Optimus-Widget für Scriptable (Optimus 2.9)
+  return `// Optimus-Widget für Scriptable (Optimus 3.1)
 // Entwurf, auf dem iPhone noch nicht getestet. Geschrieben für Scriptable 1.7.
 // Enthält deinen persönlichen Link: nicht weitergeben.
 const URL_DATEN = ${JSON.stringify(u)};
@@ -3622,12 +3699,13 @@ const ddmm=k=>{const d=dateOf(k);return pad(d.getDate())+"."+pad(d.getMonth()+1)
 
 /* ===== Unteransicht Training / Fortschritt ===== */
 function setFsub(v){
-  FSUB=v==="prog"?"prog":"train";
+  FSUB=v==="prog"||v==="body"?v:"train";
   try{localStorage.setItem("optimus-fsub",FSUB)}catch(x){}
   for(const b of $("f-seg").children)b.setAttribute("aria-pressed",String(b.dataset.fs===FSUB));
-  $("f-train").hidden=FSUB!=="train";$("f-prog").hidden=FSUB!=="prog";
-  if(VIEW==="fitness")$("fab").setAttribute("aria-label",FSUB==="prog"?"Gewicht eintragen":"Übung hinzufügen");
+  $("f-train").hidden=FSUB!=="train";$("f-prog").hidden=FSUB!=="prog";$("f-body").hidden=FSUB!=="body";
+  if(VIEW==="fitness"){$("fab").hidden=FSUB==="body";$("fab").setAttribute("aria-label",FSUB==="prog"?"Gewicht eintragen":"Übung hinzufügen")}
   if(FSUB==="prog")renderProg();
+  if(FSUB==="body"&&typeof renderBody==="function")renderBody(true);
 }
 $("f-seg").addEventListener("click",e=>{const b=e.target.closest("button");if(b&&b.dataset.fs!==FSUB){setFsub(b.dataset.fs);window.scrollTo(0,0)}});
 $("p-range").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;PRANGE=b.dataset.r;try{localStorage.setItem("optimus-prange",PRANGE)}catch(x){}renderProg()});
@@ -4002,29 +4080,195 @@ $("nh-go").addEventListener("click",()=>{
   toast(`${plural(r.ziel.length,"Punkt","Punkte")} neu verteilt`,()=>{for(const p of before){const cur=planById(p.id);if(cur&&JSON.stringify(cur)!==JSON.stringify(p))putPlan(cleanPlan(p))}renderAll()});
 });
 
-/* ===== Schlafwert (vom Server, Kurzbefehl «Guten Morgen Optimus») ===== */
+/* ===== Sleep, Recovery, Strain (Server rechnet aus den Health-Daten des Kurzbefehls; Skalen wie Bevel) ===== */
+var SLD=lsGet("optimus-koerper",null),SLBusy=null,SLMode="S",SLDay=null,BD=null;
+const SLF=["Schlafdauer","Tiefschlaf","REM-Schlaf","Puls-Absenkung","Effizienz","Kontinuität"];
+const hmin=m=>m==null||!isFinite(m)?"–":`${Math.floor(m/60)} h ${pad(Math.round(m)%60)}`;
+const stufeTxt=w=>w==null?"":w<=40?"Sehr niedrig":w<=60?"Niedrig":w<=80?"OK":w<=95?"Hoch":"Sehr hoch";
+const n1=v=>v==null?"–":String(Math.round(v*10)/10);
+const recZone=r=>r==null?0:r>=67?3:r>=34?2:1;
+const recCol=r=>["var(--fill)","var(--red)","var(--gold)","var(--green)"][recZone(r)];
+const slTag=k=>((SLD&&SLD.tage)||[]).find(t=>t.k===k)||null;
+function slLoad(){
+  if(!syncOn()||HOSTED)return Promise.resolve();
+  if(!SLBusy)SLBusy=(async()=>{
+    try{const r=await api("POST",fnPath,{action:"schlaf"});if(r&&r.naechte){SLD={...r,at:Date.now()};try{localStorage.setItem("optimus-koerper",JSON.stringify(SLD))}catch(x){}}}
+    catch(e){if(!SLD||!SLD.naechte)SLD={fehler:e&&e.status===400?"alt":"netz"}}
+    finally{SLBusy=null}
+  })();
+  return SLBusy;
+}
+function slBar(label,pts,max,txt){
+  return `<div class="slt"><span>${label}</span><em>${pts==null?"keine Daten":`${Math.round(pts)} / ${Math.round(max)}`}</em><span class="bar"><i style="width:${pts==null||!max?0:Math.max(0,Math.min(100,pts/max*100))}%"></i></span><small>${esc(txt)}</small></div>`;
+}
+function slRow(l,v,bv,u,inv){
+  if(v==null)return `<div class="slr"><span>${l}</span><em>keine Daten</em></div>`;
+  const d=bv?Math.round((v-bv)/bv*100):null,good=d==null?null:(inv?d<=0:d>=0);
+  return `<div class="slr"><span>${l}</span><em>${n1(v)} ${u}${bv!=null?` · Basis ${n1(bv)}`:""}${d?` <b class="${good?"up":"dn"}">${d>0?"+":"−"}${Math.abs(d)} %</b>`:""}</em></div>`;
+}
 function renderSl(){
-  const S=SLEEP;if(!S)return;
-  const dauerTxt=m=>`${Math.floor(m/60)} h ${pad(m%60)} min`;
-  $("sl-w").innerHTML=S.wert!=null?`${S.wert}<small> / 100</small>`:dauerTxt(S.min);
-  $("sl-s").textContent=S.wert!=null?`${S.stufe==="ok"?"OK":S.stufe[0].toUpperCase()+S.stufe.slice(1)} · ${dauerTxt(S.min)} geschlafen${S.start?`, ${S.start} bis ${S.ende}`:""}`:"Schlafwert erscheint nach dem nächsten «Guten Morgen Optimus».";
-  const T=S.teile||{},bar=(label,v,max,txt)=>`<div class="slt"><span>${label}</span><em>${v==null?"–":v+" / "+max}</em><span class="bar"><i style="width:${v==null?0:v/max*100}%"></i></span><small>${esc(txt)}</small></div>`;
-  $("sl-teile").innerHTML=S.wert==null?"":bar("Dauer",T.dauer,50,"Volle Punkte ab 7.5 Stunden Schlaf, keine unter 4 Stunden.")
-    +bar("Einschlafzeit",T.zeit,30,T.zeit==null?"Wird ab 3 Nächten bewertet. Bis dahin zählen nur Dauer und Unterbrechungen, hochgerechnet auf 100.":`Eingeschlafen ${S.start}, sonst meist um ${S.ueblich}. Volle Punkte bis 30 Min Abweichung.`)
-    +bar("Unterbrechungen",T.unterbr,20,`${plural(S.episoden||0,"Wachphase","Wachphasen")}, ${S.wachMin||0} Min wach.`);
-  /* letzte 14 Nächte als Säulen */
-  const V=(ST&&ST.schlafVerlauf)||[],by={};for(const n of V)by[n.k]=n;
-  const W=Math.max(240,$("sl-ch").clientWidth||320),H=130,P={l:6,r:6,t:18,b:22},n=14,bw=(W-P.l-P.r)/n;
+  const D=SLD,ids=["sl-f","sl-r","sl-st","sl-ch","sl-calc"];
+  if(!D||(!D.naechte&&!D.fehler)){$("sl-top").innerHTML=`<p class="hint" style="margin:0">Lade Daten …</p>`;for(const i of ids)$(i).innerHTML="";return}
+  if(D.fehler){$("sl-top").innerHTML=`<p class="hint" style="margin:0">${D.fehler==="alt"?"Die Supabase-Funktion «lernplan-push» ist noch eine alte Version. Bitte index.ts aus Version 3.1 einsetzen.":"Keine Verbindung. Später nochmals öffnen."}</p>`;for(const i of ids)$(i).innerHTML="";return}
+  const day=SLDay||TK,N=D.naechte||[],M=D.modell||{},h=N.find(n=>n.k===day)||null,t=slTag(day)||{};
+  $("sh-sl-t").textContent=day===TK?"Heute":dayLabel(day);
+  $("sl-top").innerHTML=`<div class="stats sl3"><div class="stat"><b>${h&&h.S!=null?h.S:"–"}</b><span>Sleep${h&&h.S!=null?" · "+stufeTxt(h.S):""}</span></div><div class="stat"><b style="color:${h&&h.R!=null?recCol(h.R):"inherit"}">${h&&h.R!=null?h.R+"<small> %</small>":"–"}</b><span>Recovery</span></div><div class="stat"><b>${t.St!=null?t.St+"<small> %</small>":"–"}</b><span>Strain${day===TK?" bis jetzt":""}</span></div></div>`
+    +(h?`<p class="psub" style="margin:0 2px 4px">${hmin(h.min)} geschlafen, ${h.start} bis ${h.ende}${h.einschlaf>0?` · ${h.einschlaf} Min bis zum Einschlafen`:""}</p>`:`<p class="hint" style="margin:0 2px 4px">Für diesen Tag ist keine Nacht übertragen.</p>`);
+  if(h){
+    const w=M.w||[],sw=w.reduce((a,b)=>a+b,0),sa=w.reduce((a,v,i)=>a+(h.f[i]!=null?v:0),0),k=sa?sw/sa:1;
+    const pt=i=>h.f[i]==null?null:w[i]*h.f[i]*k,mx=i=>w[i]*k;
+    const dip=h.hfS&&h.hfT?Math.round((h.hfT-h.hfS)/h.hfT*100):null,eff=h.bett?Math.round(h.min/h.bett*100):null,st=h.tief+h.rem+h.kern>0;
+    $("sl-f").innerHTML=`<p class="plab">Sleep ${h.S!=null?h.S:"–"} · Faktoren</p>`
+      +slBar("Schlafdauer",pt(0),mx(0),`${hmin(h.min)} geschlafen, Bedarf ${hmin(h.soll)}.`)
+      +slBar("Tiefschlaf",pt(1),mx(1),st?`${h.tief} Min, Ziel ${Math.round(.15*h.soll)} Min (15 % des Bedarfs).`:"Keine Schlafphasen in Health (Watch nachts tragen).")
+      +slBar("REM-Schlaf",pt(2),mx(2),st?`${h.rem} Min, Ziel ${Math.round(.22*h.soll)} Min (22 % des Bedarfs).`:"Keine Schlafphasen in Health.")
+      +slBar("Puls-Absenkung",pt(3),mx(3),dip!=null?`${dip} %: Tag ${n1(h.hfT)}, Schlaf ${n1(h.hfS)} Schläge pro Min.`:"Keine Herzfrequenz übertragen.")
+      +slBar("Effizienz",pt(4),mx(4),eff!=null?`${eff} %: ${hmin(h.min)} Schlaf von ${hmin(h.bett)} im Bett.`:"–")
+      +slBar("Kontinuität",pt(5),mx(5),`${plural(h.ep,"Unterbrechung","Unterbrechungen")} ab 2 Min, ${h.wach} Min wach.`);
+    const b=h.basis||{};
+    $("sl-r").innerHTML=`<p class="plab">Recovery ${h.R!=null?h.R+" %":"–"}</p>`+(h.R==null?`<p class="hint" style="margin:6px 0 0">Erscheint, sobald HRV und Puls im Schlaf von mindestens 3 Nächten vorliegen. Wie bei Bevel gibt es ohne HRV und Ruhepuls keinen Wert.</p>`:"")
+      +slRow("HRV im Schlaf",h.hrv,b.hrv,"ms")+slRow("Ruhepuls im Schlaf",h.hfS,b.hfS,"pro Min",true)+slRow("Atemfrequenz",h.af,b.af,"pro Min",true)+slRow("Blutsauerstoff",h.o2,b.o2,"%")
+      +`<p class="hint" style="margin:8px 0 0">Basis: Mittel der Nächte davor (bis 60 Tage). Höhere HRV und tieferer Ruhepuls als üblich heben die Recovery.</p>`;
+  }else{$("sl-f").innerHTML="";$("sl-r").innerHTML=""}
+  const P=M.puls||{},z=t.z||null,zl=["Leicht · 20–40 %","Mässig · 40–55 %","Zügig · 55–70 %","Hart · 70–85 %","Maximal · ab 85 %"],zm=z?Math.max(1,...z):1;
+  $("sl-st").innerHTML=`<p class="plab">Strain ${t.St!=null?t.St+" %":"–"}</p>`
+    +(t.St==null?`<p class="hint" style="margin:6px 0 0">Keine Pulsdaten für diesen Tag. Strain kommt mit «Guten Morgen Optimus» und dem Knopf «Aktualisieren» im Bereich Körper.</p>`
+    :(z?z.map((m,i)=>`<div class="slt"><span>${zl[i]}</span><em>${m} Min</em><span class="bar"><i style="width:${m/zm*100}%;background:var(--fit)"></i></span></div>`).join(""):"")
+      +`<p class="hint" style="margin:8px 0 0">Zonen in Prozent der Herzfrequenzreserve (zwischen Ruhe- und Maximalpuls). Belastung ${t.tr!=null?t.tr:"–"} (TRIMP) aus ${hmin(t.cov)} mit Pulsdaten, ohne Schlaf. Ruhepuls ${n1(P.rest)}, Maximalpuls ${P.max||"–"}${M.hfMax?"":" (geschätzt)"}.</p>`);
+  renderSlChart();renderSlCalc();
+}
+function renderSlChart(){
+  const T=(SLD&&SLD.tage)||[],by={};for(const v of T)by[v.k]=v;
+  const key=SLMode,lab={S:"Sleep",R:"Recovery",St:"Strain"}[key];
+  for(const b of document.querySelectorAll("#sl-seg button"))b.setAttribute("aria-pressed",String(b.dataset.slm===key));
+  const W=Math.max(240,$("sl-ch").clientWidth||320),H=130,P={l:6,r:6,t:18,b:22},n=14,bw=(W-P.l-P.r)/n,end=SLDay||TK;
   let g="";
   for(let i=0;i<n;i++){
-    const k=addDay(TK,i-n+1),v=by[k],x=P.l+i*bw+bw*.18,w=bw*.64,base=H-P.b;
-    if(v&&v.wert!=null){const h=Math.max(4,(H-P.t-P.b)*v.wert/100),y=base-h;g+=`<path class="slb${k===TK?" now":""}" d="M${x.toFixed(1)} ${base}V${(y+4).toFixed(1)}a4 4 0 0 1 4-4h${(w-8).toFixed(1)}a4 4 0 0 1 4 4V${base}Z"><title>${dayLabel(k)}: ${v.wert} (${Math.floor(v.min/60)} h ${pad(v.min%60)} min)</title></path>`;if(k===TK||i===n-1)g+=`<text class="slv" x="${(x+w/2).toFixed(1)}" y="${(y-5).toFixed(1)}">${v.wert}</text>`}
+    const k=addDay(end,i-n+1),v=by[k],x=P.l+i*bw+bw*.18,w=bw*.64,base=H-P.b,val=v?v[key]:null;
+    if(val!=null){const hh=Math.max(4,(H-P.t-P.b)*Math.min(100,val)/100),y=base-hh;g+=`<path class="slb${k===end?" now":""}" d="M${x.toFixed(1)} ${base}V${(y+4).toFixed(1)}a4 4 0 0 1 4-4h${(w-8).toFixed(1)}a4 4 0 0 1 4 4V${base}Z"><title>${dayLabel(k)}: ${lab} ${val}</title></path>`;if(k===end||i===n-1)g+=`<text class="slv" x="${(x+w/2).toFixed(1)}" y="${(y-5).toFixed(1)}">${val}</text>`}
     else g+=`<line class="sl0" x1="${x.toFixed(1)}" x2="${(x+w).toFixed(1)}" y1="${base-.5}" y2="${base-.5}"/>`;
     if(i===0||i===n-1||i===6)g+=`<text class="slx" x="${(x+w/2).toFixed(1)}" y="${H-6}">${ddmm(k)}</text>`;
   }
-  $("sl-ch").innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Schlafwert der letzten 14 Nächte">${g}</svg>`+(V.length?`<table class="vh"><tr><th>Nacht</th><th>Schlafwert</th></tr>${V.map(v=>`<tr><td>${dayLabel(v.k)}</td><td>${v.wert}</td></tr>`).join("")}</table>`:"")+(V.length<2?`<p class="hint" style="margin:6px 0 0">Der Verlauf füllt sich mit jedem Morgen, an dem du «Guten Morgen Optimus» ausführst.</p>`:"");
+  const L=T.filter(v=>v[key]!=null&&v.k>addDay(end,-14)&&v.k<=end);
+  $("sl-ch").innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${lab} der letzten 14 Tage">${g}</svg>`+(L.length?`<table class="vh"><tr><th>Tag</th><th>${lab}</th></tr>${L.map(v=>`<tr><td>${dayLabel(v.k)}</td><td>${v[key]}</td></tr>`).join("")}</table>`:"")+(L.length<2?`<p class="hint" style="margin:6px 0 0">Der Verlauf füllt sich mit jedem Morgen. Die letzten zwei Wochen auf einmal: Verlauf-Import in der Anleitung zu «Guten Morgen Optimus».</p>`:"");
 }
-document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-sl]");if(b){openSheet("sh-sl");renderSl()}});
+function renderSlCalc(){
+  const M=(SLD&&SLD.modell)||{},K=M.kal,w=M.w||[],r=M.rec||[],nd=M.need||[1,1,.15],sa=M.strain||{a:50.5,tau:40},f=(v,d=1)=>String(Math.round((v||0)*10**d)/10**d);
+  const z=(m,v,n)=>m!=null?`±${f(m)} (Startwerte ±${f(v)}), ${n} Tage`:`zu wenig Tage (${n||0} von 5)`;
+  const kal=K&&(K.n.s>=5||K.n.r>=5||(K.n.st||0)>=5)?`<p><b>An Bevel angeglichen</b>${K.at?` am ${fmt(new Date(K.at))}`:""}. Mittlere Abweichung zu Bevel in Punkten, geprüft per Leave-one-out (jeder Tag vorhergesagt ohne ihn selbst):</p><ul>`
+      +`<li>Sleep: ${z(K.mae.s,K.vorher.s,K.n.s)}</li><li>Recovery: ${z(K.mae.r,K.vorher.r,K.n.r)}</li><li>Strain: ${z(K.mae.st,K.vorher.st,K.n.st)}</li></ul>`
+    :`<p><b>Noch Startwerte.</b> Im Bevel-Abgleich ab 5 Tagen mit Bevel-Werten angleichen.</p>`;
+  $("sl-calc").innerHTML=kal
+    +`<p><b>Sleep</b> = Summe aus Gewicht × Erfüllung (0 bis 1). Fehlt ein Faktor, werden die übrigen hochgerechnet. Gewichte:</p><ul>`
+    +SLF.map((n,i)=>`<li>${n}: ${f(w[i])} Punkte</li>`).join("")+`</ul>`
+    +`<p>Erfüllung: Schlafdauer 50 % des Bedarfs = 0, 100 % = 1 · Tiefschlaf geteilt durch 15 % des Bedarfs · REM geteilt durch 22 % · Puls-Absenkung (Tag gegenüber Schlaf) 5 % = 0, 20 % = 1 · Effizienz 75 % = 0, 95 % = 1 · Kontinuität 1 − 0.1 je Unterbrechung ab der zweiten − Wachminuten / 150.</p>`
+    +`<p>Bedarf (intern) = Ziel ${hmin(M.zielEff)}${M.ziel?"":M.zielFit?" (geschätzt)":" (Standard)"} + ${f(nd[0],2)} × Schlafschuld / 4 + ${f(nd[2],2)} × Trainingsminuten. Schlafschuld: gewichtete Abweichung vom Ziel der letzten 7 Nächte.</p>`
+    +`<p><b>Recovery</b> = ${f(r[0])} + ${f(r[1])} × (Sleep − 70) / 30 + ${f(r[2])} × ln(HRV / Basis) / 0.3 + ${f(r[3])} × (Basis − Ruhepuls) / Basis / 0.08 + ${f(r[4])} × (Basis − Atemfrequenz) / 1.5 + ${f(r[5])} × (SpO₂ − Basis) / 1.5. Jeder Teil höchstens ±1.5, Ergebnis 1 bis 100 %.</p>`
+    +`<p><b>Strain</b> = ${f(sa.a,2)} × ln(1 + TRIMP / ${sa.tau}). TRIMP = Summe der Minuten × HRR × 0.64 × e^(1.92 × HRR), HRR = (Puls − Ruhepuls) / (Maximalpuls − Ruhepuls), ab HRR 0.2. Tag von 04:00 bis 04:00 ohne Schlaf; eine Hintergrundmessung zählt bis zur nächsten, höchstens 10 Min.</p>`
+    +`<p class="hint">Bevel veröffentlicht nur die Faktoren, nicht die Gewichtung. Die Werte sind Näherungen, keine medizinische Beurteilung. Nicht berücksichtigt: Hauttemperatur am Handgelenk, Nickerchen und Muskelbelastung.</p>`;
+}
+function openSl(day){SLDay=day||TK;openSheet("sh-sl");renderSl();slLoad().then(()=>{if(shOpen&&shOpen.id==="sh-sl")renderSl()})}
+$("sl-seg").addEventListener("click",e=>{const b=e.target.closest("button[data-slm]");if(!b)return;SLMode=b.dataset.slm;renderSlChart()});
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-sl]");if(b)openSl(TK)});
+
+/* ===== Bevel-Abgleich: Werte aus Bevel eintragen, der Server passt die Gewichte an ===== */
+const parseHm=s=>{s=String(s||"").trim().toLowerCase();if(!s)return null;const m=s.match(/^(\d{1,2})\s*(?:h|:|\.)\s*(\d{1,2})?\s*(?:m|min)?$/);if(m){const mi=m[2]?+m[2]:0;return mi<60?+m[1]*60+mi:NaN}const m2=s.match(/^(\d{1,2})$/);return m2?+m2[1]*60:NaN};
+const hmIn=m=>m==null?"":`${Math.floor(m/60)}:${pad(m%60)}`;
+function renderBv(){
+  const D=SLD;if(!D||!D.tage)return;
+  const BV=D.bevel||{},M=D.modell||{};
+  $("bv-ziel").value=hmIn(M.ziel);$("bv-ziel").placeholder=M.zielFit?`geschätzt ${hmIn(M.zielFit)}`:"automatisch";
+  $("bv-max").value=M.hfMax||"";$("bv-max").placeholder=M.puls&&M.puls.max?`geschätzt ${M.puls.max}`:"automatisch";
+  for(const i of [$("bv-ziel"),$("bv-max")])i.classList.remove("bad");
+  const rows=D.tage.filter(t=>t.k<=TK&&(t.S!=null||t.R!=null||t.St!=null)).slice(-21).reverse();
+  $("bv-list").innerHTML=rows.map(n=>{const b=BV[n.k]||{};return `<div class="bvr" data-k="${n.k}"><p><b>${dayLabel(n.k)}</b><small>Optimus: ${n.S??"–"} · ${n.R!=null?n.R+" %":"–"} · ${n.St!=null?n.St+" %":"–"}</small></p>`
+    +`<label><span>Sleep %</span><input type="text" inputmode="numeric" data-f="s" value="${b.s??""}" placeholder="–" aria-label="Bevel Sleep ${dayLabel(n.k)}"></label>`
+    +`<label><span>Recovery %</span><input type="text" inputmode="numeric" data-f="r" value="${b.r??""}" placeholder="–" aria-label="Bevel Recovery ${dayLabel(n.k)}"></label>`
+    +`<label><span>Strain %</span><input type="text" inputmode="numeric" data-f="st" value="${b.st??""}" placeholder="–" aria-label="Bevel Strain ${dayLabel(n.k)}"></label></div>`}).join("")
+    ||`<p class="hint" style="padding:14px">Noch keine Tage in Optimus. Zuerst den Verlauf-Import von «Guten Morgen Optimus» ausführen.</p>`;
+  $("bv-msg").textContent="";
+}
+$("sl-bv").addEventListener("click",()=>{if(!SLD||!SLD.tage)return;openSheet("sh-bv");renderBv()});
+$("bv-go").addEventListener("click",async()=>{
+  const E={},lim={s:[0,100],r:[1,100],st:[0,300]};let bad=0;
+  for(const r of document.querySelectorAll("#bv-list .bvr")){
+    const e={};
+    for(const i of r.querySelectorAll("input")){
+      const v=i.value.trim(),[lo,hi]=lim[i.dataset.f];i.classList.remove("bad");if(!v)continue;
+      const x=parseFloat(v.replace(",","."));if(!(x>=lo&&x<=hi)){i.classList.add("bad");bad++;continue}e[i.dataset.f]=Math.round(x);
+    }
+    E[r.dataset.k]=e;
+  }
+  const zs=$("bv-ziel").value.trim(),z=zs?parseHm(zs):null,okZ=!zs||(z>=300&&z<=660);
+  const ms=$("bv-max").value.trim(),mx=ms?parseFloat(ms):null,okM=!ms||(mx>=140&&mx<=230);
+  $("bv-ziel").classList.toggle("bad",!okZ);$("bv-max").classList.toggle("bad",!okM);bad+=(okZ?0:1)+(okM?0:1);
+  if(bad){$("bv-msg").textContent=`${plural(bad,"Feld","Felder")} ungültig (rot markiert). Sleep und Recovery 0 bis 100, Strain 0 bis 300, Ziel als 8:15, Maximalpuls 140 bis 230.`;return}
+  const b=$("bv-go");b.disabled=true;$("bv-msg").textContent="Gleiche ab …";
+  try{
+    const r=await api("POST",fnPath,{action:"schlaf-bevel",eintraege:E,ziel:z,hfMax:mx});
+    if(r&&r.naechte){
+      SLD={...r,at:Date.now()};try{localStorage.setItem("optimus-koerper",JSON.stringify(SLD))}catch(x){}
+      const K=(r.modell&&r.modell.kal)||{n:{}},n=Math.max(K.n.s||0,K.n.r||0,K.n.st||0);
+      $("bv-msg").textContent=n>=5?"Angeglichen. Details unter «So rechnet Optimus».":`Gespeichert. Ab 5 Tagen wird angeglichen (jetzt ${n}).`;
+      fetchInbox(true);renderBody(false);
+      setTimeout(()=>{if(shOpen&&shOpen.id==="sh-bv")openSl(SLDay)},1200);
+    }
+  }catch(e){$("bv-msg").textContent=e&&e.status===400?"Die Supabase-Funktion ist noch eine alte Version (index.ts aus 3.1 einsetzen).":netFail(e)}
+  finally{b.disabled=false}
+});
+
+/* ===== Fitness → Körper: drei Ringe wie WHOOP und Recovery-Heatmap ===== */
+const IC_ST='<path d="M3 12h4l2-6 4 12 2-6h6"/>',IC_RC='<rect x="3" y="7" width="15" height="10" rx="2.5"/><path d="M21 10.5v3"/>',IC_SL='<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>';
+function bdRing(key,lab,ic,val,prev,frac,col,title){
+  const C=2*Math.PI*42,d=val!=null&&prev!=null?val-prev:null;
+  return `<button type="button" class="bdt" data-bd="${key}" aria-label="${esc(title)}"><span class="bdl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg>${lab}</span>`
+    +`<span class="bdr"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" class="bg"/>${val!=null?`<circle cx="50" cy="50" r="42" class="fg" transform="rotate(-90 50 50)" style="stroke:${col};stroke-dasharray:${(Math.max(.005,Math.min(1,frac))*C).toFixed(1)} ${C.toFixed(1)}"/>`:""}</svg>`
+    +`<b>${val!=null?val:"–"}</b>${d?`<em class="${d>0?"up":"dn"}">${d>0?"↑":"↓"}${Math.abs(d)}</em>`:`<em>&nbsp;</em>`}</span></button>`;
+}
+function renderBody(load){
+  if(!$("f-body")||FSUB!=="body")return;
+  if(HOSTED||!syncOn()){$("bd-rings").innerHTML="";$("bd-hm").innerHTML="";$("bd-cap").textContent="";$("bd-day").textContent="";$("bd-stand").textContent="Sleep, Recovery und Strain brauchen den Abgleich mit Supabase und den Kurzbefehl «Guten Morgen Optimus».";$("bd-upd").hidden=true;return}
+  $("bd-upd").hidden=false;
+  if(load)slLoad().then(()=>renderBody(false));
+  const D=SLD&&SLD.tage?SLD:null,day=BD||TK,t=D?slTag(day)||{}:{},p=D?slTag(addDay(day,-1))||{}:{};
+  $("bd-stand").textContent=!D?(SLD&&SLD.fehler==="alt"?"Supabase-Funktion ist noch eine alte Version (index.ts aus 3.1).":"Lade …"):D.at?`Stand ${hm(new Date(D.at))}${day===TK?" · Strain zählt bis zur letzten Übertragung":""}`:"";
+  $("bd-rings").innerHTML=bdRing("st","Strain",IC_ST,t.St??null,p.St??null,(t.St||0)/100,"var(--ink)",`Strain ${t.St??"keine Daten"}`)
+    +bdRing("r","Recovery",IC_RC,t.R??null,p.R??null,(t.R||0)/100,recCol(t.R),`Recovery ${t.R??"keine Daten"}`)
+    +bdRing("s","Sleep",IC_SL,t.S??null,p.S??null,(t.S||0)/100,"var(--cal)",`Sleep ${t.S??"keine Daten"}`);
+  $("bd-day").innerHTML=day===TK?"Heute · Pfeile: Veränderung zum Vortag":`${esc(dayLabel(day))} · <button type="button" class="lnk" data-bdtoday="1">Zurück zu heute</button>`;
+  renderHeat();
+}
+function renderHeat(){
+  const T=(SLD&&SLD.tage)||[],by={};for(const v of T)by[v.k]=v;
+  const box=$("bd-hm"),W=Math.max(260,box.clientWidth||320),c=13,g=3.5,lw=24,top=16;
+  const nW=Math.max(8,Math.min(26,Math.floor((W-lw+g)/(c+g)))),mon0=addDay(TK,-((dateOf(TK).getDay()+6)%7)),start=addDay(mon0,-(nW-1)*7),day=BD||TK;
+  let s="",lastM=-1,lastW=-9;
+  for(let w=0;w<nW;w++){
+    const k0=addDay(start,w*7),x=lw+w*(c+g),m=dateOf(addDay(k0,6)).getMonth();
+    if(m!==lastM&&w-lastW>=2){s+=`<text class="hmm" x="${x}" y="11">${["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"][m]}</text>`;lastW=w}
+    lastM=m;
+    for(let d=0;d<7;d++){
+      const k=addDay(k0,d);if(k>TK)continue;
+      const v=by[k],R=v?v.R:null,y=top+d*(c+g);
+      s+=`<rect class="rc rz${recZone(R)}${k===day?" sel":""}" data-k="${k}" x="${x}" y="${y}" width="${c}" height="${c}" rx="3"><title>${dayLabel(k)}: ${R!=null?`Recovery ${R} %`:"keine Daten"}</title></rect>`;
+    }
+  }
+  for(const [d,l] of [[0,"Mo"],[2,"Mi"],[4,"Fr"]])s+=`<text class="hmd" x="0" y="${top+d*(c+g)+c-2}">${l}</text>`;
+  const H=top+7*(c+g);
+  const L=T.filter(v=>v.R!=null&&v.k>=start).slice(-60);
+  box.innerHTML=`<svg width="${lw+nW*(c+g)}" height="${H}" viewBox="0 0 ${lw+nW*(c+g)} ${H}" role="img" aria-label="Recovery der letzten ${nW} Wochen">${s}</svg>`
+    +(L.length?`<table class="vh"><tr><th>Tag</th><th>Recovery</th></tr>${L.map(v=>`<tr><td>${dayLabel(v.k)}</td><td>${v.R} %</td></tr>`).join("")}</table>`:"");
+  const v=by[day];
+  $("bd-cap").textContent=v?`${dayLabel(day)}: Recovery ${v.R!=null?v.R+" %":"–"} · Sleep ${v.S??"–"} · Strain ${v.St!=null?v.St+" %":"–"}`:`${dayLabel(day)}: keine Daten`;
+}
+$("bd-hm").addEventListener("click",e=>{const r=e.target.closest("rect[data-k]");if(!r)return;BD=r.dataset.k===TK?null:r.dataset.k;renderBody(false)});
+$("f-body").addEventListener("click",e=>{
+  if(e.target.closest("[data-bdtoday]")){BD=null;renderBody(false);return}
+  const t=e.target.closest("[data-bd]");if(t){openSl(BD||TK);if(t.dataset.bd!=="s")requestAnimationFrame(()=>{const el=$(t.dataset.bd==="st"?"sl-st":"sl-r");if(el)el.scrollIntoView({block:"start"})});return}
+});
+$("bd-upd").addEventListener("click",()=>{location.href="shortcuts://run-shortcut?name="+encodeURIComponent("Health an Optimus")});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&VIEW==="fitness"&&FSUB==="body")renderBody(true)});
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-body]");if(b){FSUB="body";showView("fitness")}});
 
 /* ===== iPhone-Kalender: Kurzbefehl direkt starten ===== */
 var kAutoPending=0;
@@ -4050,7 +4294,7 @@ if(!HOSTED&&/^https?:$/.test(location.protocol)&&document.querySelector('link[re
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(x){}
 }
 renderAll();
-{let v=location.hash.slice(1);if(!VIEWS.includes(v)&&v!=="lernplan"&&v!=="fortschritt"){try{v=localStorage.getItem("optimus-view")||"heute"}catch(x){v="heute"}}showView(v,true)}
+{let v=location.hash.slice(1);if(!VIEWS.includes(v)&&v!=="lernplan"&&v!=="fortschritt"&&v!=="koerper"){try{v=localStorage.getItem("optimus-view")||"heute"}catch(x){v="heute"}}showView(v,true)}
 connect();
 renderSync();
 SY_READY=true;
