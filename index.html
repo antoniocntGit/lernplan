@@ -1205,7 +1205,7 @@ window.__splashHide=go;s.addEventListener("click",go);setTimeout(go,rm?450:1250)
         </ol>
       </details>
       <details class="ish" id="ap-w" hidden><summary>Watch-Training melden (einmalig)</summary>
-        <p>Jedes Watch-Training zählt, egal welche Art, ab 15 Minuten. Sobald du es auf der Watch beendest (dabei landet es in Health), gibt Optimus das Abhaken frei und schickt eine Mitteilung.</p>
+        <p>Jedes Watch-Training zählt, egal welche Art, ab 15 Minuten. Sobald du es auf der Watch beendest (dabei landet es in Health), schickt Optimus eine Mitteilung und hakt beim nächsten Öffnen alle Sätze des Tages automatisch ab.</p>
         <p><b>Start und Ende (2 Automationen)</b></p>
         <div class="btns" style="margin-top:0"><button type="button" class="btn sm" data-apcopy="start">Start-Link</button><button type="button" class="btn sm" data-apcopy="ende">Ende-Link</button></div>
         <ol>
@@ -1227,7 +1227,7 @@ window.__splashHide=go;s.addEventListener("click",go);setTimeout(go,rm?450:1250)
       <p class="hint" id="st"></p>
     </div>
   </div>
-  <p class="ver">Optimus 3.1.1</p>
+  <p class="ver">Optimus 3.2</p>
 </div></div>
 
 <div class="rw" id="rw" role="dialog" aria-modal="true" aria-labelledby="rw-t" hidden>
@@ -2374,8 +2374,10 @@ const cleanGw=v=>{
   return {log,ziel:kg(v.ziel),tag:v.tag!==undefined&&Number.isInteger(+v.tag)&&+v.tag>=0&&+v.tag<=6?+v.tag:1,zeit:okHM(v.zeit)?v.zeit:"07:30",erinnern:v.erinnern!==false};
 };
 const cleanFit=v=>{
-  const out={ex:[],log:{},gewicht:cleanGw(v&&v.gewicht),ovr:{}};
+  const out={ex:[],log:{},gewicht:cleanGw(v&&v.gewicht),ovr:{},auto:{}};
   if(!v||typeof v!=="object")return out;
+  /* Tage, an denen Optimus nach einem Watch-Training schon automatisch abgehakt hat (nur einmal pro Tag) */
+  if(v.auto&&typeof v.auto==="object")for(const k in v.auto)if(okD(k)&&k>=addDay(TK,-14))out.auto[k]=+v.auto[k]||1;
   /* Verschiebungen einzelner Tage (z. B. Muskelkater): Datum → Wochentag, dessen Training an diesem Tag gilt (-1 = frei) */
   if(v.ovr&&typeof v.ovr==="object")for(const k in v.ovr){const w=+v.ovr[k];if(okD(k)&&k>=addDay(TK,-21)&&Number.isInteger(w)&&w>=-1&&w<=6)out.ovr[k]=w}
   out.ex=(Array.isArray(v.ex)?v.ex:[]).map(cleanFx).filter(Boolean);
@@ -2415,6 +2417,20 @@ const logOf=(k,id)=>(fit.log[k]&&fit.log[k][id])||[];
 const rowsFor=(k,e)=>{const l=logOf(k,e.id),n=Math.max(e.sets,l.length),out=[];for(let i=0;i<n;i++)out.push(l[i]||{w:"",r:"",d:false});return out};
 const ensureLog=(k,e)=>{const day=fit.log[k]||(fit.log[k]={});const l=day[e.id]||(day[e.id]=[]);const n=Math.max(e.sets,l.length);while(l.length<n)l.push({w:"",r:"",d:false});return l};
 const lastFor=(k,e)=>{let best="";for(const x in fit.log)if(x<k&&x>best&&logOf(x,e.id).some(s=>s.w||s.r))best=x;return best?{k:best,l:logOf(best,e.id)}:null};
+/* Watch-Training erkannt → alle offenen Sätze des Tages abhaken. Leere Felder erhalten die Werte des letzten Trainings
+   (wie beim Abhaken von Hand). Pro Tag nur einmal, damit später entfernte Haken nicht zurückkommen. */
+function autoHaken(k){
+  const d=TR&&TR.tage&&TR.tage[k];
+  if(!d||d.quelle!=="watch"||fit.auto[k])return null;
+  const L=exFor(k);if(!L.length)return null;
+  const vorher=JSON.stringify(fit.log[k]||null);let n=0;
+  for(const e of L){
+    const l=ensureLog(k,e),last=lastFor(k,e);
+    l.forEach((s,i)=>{if(s.d)return;const p=last&&last.l[i];if(!s.w&&p&&p.w)s.w=p.w;if(!s.r)s.r=p&&p.r?p.r:(/^\d+$/.test(e.reps)?e.reps:"");s.d=true;n++});
+  }
+  fit.auto[k]=Date.now();saveFit();
+  return n?{n,undo:()=>{const v=JSON.parse(vorher);if(v)fit.log[k]=v;else delete fit.log[k];saveFit();renderFit();renderRing(false);renderHeuteFit()}}:null;
+}
 const kgFmt=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,"'");
 const dayList=ds=>WDO.filter(d=>ds.includes(d)).map(d=>WD[d]).join(" · ");
 const wBusy=new Set();
@@ -2454,7 +2470,9 @@ function fxCard(e,k){
    +`</div></article>`;
 }
 const playIn=el=>{for(const v of el.querySelectorAll("video")){v.muted=true;const p=v.play();if(p&&p.catch)p.catch(()=>{})}};
-function fitTotals(k){let n=0,x=0,vol=0;for(const e of exFor(k))for(const s of rowsFor(k,e)){n++;if(s.d){x++;const w=parseFloat(s.w),r=parseInt(s.r,10);if(w>0&&r>0)vol+=w*r}}return {n,x,vol}}
+/* Gewichte werden pro Seite eingetragen: Volumen = 2 × Gewicht × Wiederholungen */
+const SEITEN=2;
+function fitTotals(k){let n=0,x=0,vol=0;for(const e of exFor(k))for(const s of rowsFor(k,e)){n++;if(s.d){x++;const w=parseFloat(s.w),r=parseInt(s.r,10);if(w>0&&r>0)vol+=SEITEN*w*r}}return {n,x,vol}}
 function renderFitHead(){
   const l=exFor(FD),t=fitTotals(FD),when=FD===TK?"heute":shortDay(FD);
   const frei=fit.ovr[FD]===-1;
@@ -2626,7 +2644,7 @@ function buildHinweise(){
   }
   return out;
 }
-const backup=()=>{const n=new Date();return {format:"lernplan-sicherung",version:1,app:"Optimus 3.1.1",exportiert:`${fmt(n)} ${hm(n)}`,daten:{abgehakt:done,plaene:plans,aufgaben,einstellungen:EIN,kalender:cal,fitness:fit,agenda:buildAgenda(),hinweise:buildHinweise()}}};
+const backup=()=>{const n=new Date();return {format:"lernplan-sicherung",version:1,app:"Optimus 3.2",exportiert:`${fmt(n)} ${hm(n)}`,daten:{abgehakt:done,plaene:plans,aufgaben,einstellungen:EIN,kalender:cal,fitness:fit,agenda:buildAgenda(),hinweise:buildHinweise()}}};
 $("dx-exp").addEventListener("click",async()=>{
   const name=`Optimus-Sicherung-${TK}.json`,data=JSON.stringify(backup(),null,2);
   const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
@@ -3040,8 +3058,10 @@ function trSet(r){
   TR={aktiv:!!r.aktiv,mindest:r.mindest||15,tage:r.tage||{},start:r.start||null,offen:null,letzte:r.letzte||null,jokerTag:r.jokerTag||null,jokerAb:r.jokerAb||"",uid:SY.uid,at:Date.now()};
   try{localStorage.setItem(LSTR,JSON.stringify(TR))}catch(x){}
   const vorher=wasAllDone;
-  if(trLocked(FD)!==before)renderFit();else{renderTr();renderFitHead()}
+  const ah=[addDay(TK,-1),TK].map(k=>[k,autoHaken(k)]).filter(x=>x[1]);
+  if(ah.length||trLocked(FD)!==before)renderFit();else{renderTr();renderFitHead()}
   renderRing(false);renderHeuteFit();
+  for(const [k,a] of ah)toast(`Watch-Training erkannt: ${plural(a.n,"Satz","Sätze")} ${k===TK?"":"von gestern "}automatisch abgehakt`,a.undo);
   if(vorher===false&&wasAllDone)belohnung();
 }
 function trFetch(){
@@ -3062,9 +3082,9 @@ function renderTr(){
   const k=FD,d=trDay(k),today=k===TK,L=TR.letzte;
   const lHeute=L&&keyOf(new Date(L.zeit))===TK;
   let cls="",title="",sub="",btns="";
-  if(d&&d.quelle==="watch"){cls="ok";title="Watch-Training erkannt";sub=`${d.min} Min · ${trHm(d.von)}–${trHm(d.bis)} · Abhaken freigegeben`}
+  if(d&&d.quelle==="watch"){cls="ok";title="Watch-Training erkannt";sub=`${d.min} Min · ${trHm(d.von)}–${trHm(d.bis)} · Sätze automatisch abgehakt`}
   else if(d){cls="ok";title="Joker eingesetzt";sub=`Fitness zählt ${today?"heute":"an diesem Tag"} als erledigt.`}
-  else if(today&&TR.start){cls="run";title="Training läuft";sub=`Seit ${trHm(TR.start)} · zählt ab ${TR.mindest} Min. Sobald du es auf der Watch beendest, ist Abhaken frei.`}
+  else if(today&&TR.start){cls="run";title="Training läuft";sub=`Seit ${trHm(TR.start)} · zählt ab ${TR.mindest} Min. Sobald du es auf der Watch beendest, hakt Optimus die Sätze ab.`}
   else if(k>TK){title="Noch nicht trainiert";sub="Sätze lassen sich nach dem Watch-Training abhaken."}
   else if(!today){title="Kein Watch-Training";sub="An diesem Tag wurde kein Training bestätigt."}
   else{title="Noch kein Watch-Training";sub=(lHeute?(L.art==="kurz"?`Letztes Training zu kurz: ${L.min} Min. `:L.art==="ohne-start"?"Ende ohne Start empfangen, Automation «Beginnt» prüfen. ":""):"")+`Abhaken nach einem beliebigen Watch-Training ab ${TR.mindest} Min.`}
@@ -3587,7 +3607,7 @@ $("sc-applink").addEventListener("click",async()=>{
 });
 function widgetScript(){
   const u=scUrl("widget"),app=location.origin+location.pathname+"#heute";
-  return `// Optimus-Widget für Scriptable (Optimus 3.1.1)
+  return `// Optimus-Widget für Scriptable (Optimus 3.2)
 // Entwurf, auf dem iPhone noch nicht getestet. Geschrieben für Scriptable 1.7.
 // Enthält deinen persönlichen Link: nicht weitergeben.
 const URL_DATEN = ${JSON.stringify(u)};
