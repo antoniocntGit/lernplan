@@ -544,6 +544,9 @@ fieldset:disabled .fr input{opacity:1;color:var(--ink)}
 .akt em{font-style:normal;font-weight:700;font-size:13px;white-space:nowrap}
 .akt.ok em{color:var(--green)}.akt.no em{color:var(--red)}
 .akt.all{background:none;padding:6px 0 0;font-weight:600}
+.akt.ask{flex-wrap:wrap;border:1.5px solid var(--fit);background:color-mix(in srgb,var(--fit) 8%,var(--fill))}
+.akt.ask>span:first-child{flex:1 1 100%}
+.akt .aktb{flex:1 1 100%;display:flex;justify-content:flex-end;gap:8px}
 .kimeta{display:block;margin-top:8px;font-size:12px;color:var(--mute)}
 .typing{display:flex;gap:5px;padding:14px 16px}
 .typing i{width:7px;height:7px;border-radius:50%;background:var(--faint);animation:blink 1.2s infinite}
@@ -1227,7 +1230,7 @@ window.__splashHide=go;s.addEventListener("click",go);setTimeout(go,rm?450:1250)
       <p class="hint" id="st"></p>
     </div>
   </div>
-  <p class="ver">Optimus 3.2</p>
+  <p class="ver">Optimus 3.3</p>
 </div></div>
 
 <div class="rw" id="rw" role="dialog" aria-modal="true" aria-labelledby="rw-t" hidden>
@@ -2644,7 +2647,7 @@ function buildHinweise(){
   }
   return out;
 }
-const backup=()=>{const n=new Date();return {format:"lernplan-sicherung",version:1,app:"Optimus 3.2",exportiert:`${fmt(n)} ${hm(n)}`,daten:{abgehakt:done,plaene:plans,aufgaben,einstellungen:EIN,kalender:cal,fitness:fit,agenda:buildAgenda(),hinweise:buildHinweise()}}};
+const backup=()=>{const n=new Date();return {format:"lernplan-sicherung",version:1,app:"Optimus 3.3",exportiert:`${fmt(n)} ${hm(n)}`,daten:{abgehakt:done,plaene:plans,aufgaben,einstellungen:EIN,kalender:cal,fitness:fit,agenda:buildAgenda(),hinweise:buildHinweise()}}};
 $("dx-exp").addEventListener("click",async()=>{
   const name=`Optimus-Sicherung-${TK}.json`,data=JSON.stringify(backup(),null,2);
   const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
@@ -3392,7 +3395,9 @@ async function loadWx(force){
 /* ===== Eingang, automatischer Kalender und Status aus Supabase holen ===== */
 var inboxBusy=false,inboxLast=0;
 function nameOf(id){const t=aufgaben.find(x=>x.id===id);if(t)return t.t;const f=findItem(id);if(f)return showText(f.it);return "Eintrag"}
+const lpText=a=>{const r=lernplanVerschieben(a.von,a.bis,a.dir<0?-1:1,false);return `Lernplan ${shortDay(a.von)} bis ${a.bis?shortDay(a.bis):"Ende der Lernphase"} um einen Lerntag ${a.dir<0?"nach vorne":"nach hinten"}: ${plural(r.n,"Lernpunkt","Lernpunkte")}${r.bleibt.length?` (${r.bleibt.length} ${r.bleibt.length===1?"bleibt":"bleiben"} stehen)`:""}`};
 function aktText(a){
+  if(a.typ==="lernplan")return lpText(a);
   if(a.typ==="aufgabe")return `Aufgabe: ${a.titel}${a.datum?" · "+shortDay(a.datum):""}${a.zeit?" "+a.zeit:""}${a.rep?" · "+REPS[a.rep]:""}`;
   if(a.typ==="termin"){
     const zeit=a.beginn?" "+a.beginn+(a.ende?"–"+a.ende:""):" ganztägig",T=terminTage(a);
@@ -3413,6 +3418,13 @@ function terminTage(a){
 /* Führt eine Aktion aus (KI-Vorschlag oder per Siri gefragt). Rückgabe: {ok, msg, undo} */
 function applyAktion(a){
   if(!a||typeof a!=="object")return {ok:false,msg:"Unbekannte Aktion."};
+  if(a.typ==="lernplan"){
+    if(!okD(a.von)||(a.bis&&!okD(a.bis)))return {ok:false,msg:"Zeitraum nicht lesbar."};
+    const r=lernplanVerschieben(a.von,a.bis,a.dir<0?-1:1,true);
+    if(!r.n)return {ok:false,msg:r.bleibt.length?`Nichts verschoben: ${r.bleibt[0].grund}.`:"In diesem Zeitraum gibt es keine Lernpunkte."};
+    renderAll();
+    return {ok:true,msg:`${plural(r.n,"Lernpunkt","Lernpunkte")} um einen Lerntag ${a.dir<0?"nach vorne":"nach hinten"} verschoben${r.bleibt.length?` · ${r.bleibt.length} ${r.bleibt.length===1?"bleibt":"bleiben"} stehen (${[...new Set(r.bleibt.map(b=>b.grund))].join(", ")})`:""}`,undo:r.undo};
+  }
   if(a.typ==="aufgabe"){
     const t=addTask({t:a.titel,due:okD(a.datum)?a.datum:"",zeit:okHM(a.zeit)?a.zeit:"",rep:REPS[a.rep]!==undefined?a.rep:""});
     return t?{ok:true,msg:`Aufgabe angelegt: ${t.t}`,undo:()=>delTask(t.id)}:{ok:false,msg:"Aufgabe nicht lesbar."};
@@ -3459,7 +3471,7 @@ function applyInbox(list){
     if(!e||typeof e!=="object")continue;
     if(e.typ==="aufgabe"){const t=addTask({t:e.t,due:okD(e.k)?e.k:"",zeit:okHM(e.st)?e.st:"",rep:REPS[e.rep]!==undefined?e.rep:"",notiz:e.roh&&e.roh!==e.t?"Diktiert: "+e.roh:"",neu:true});if(t){nT++;undo.push(()=>delTask(t.id))}}
     else if(e.typ==="termin"){const r=applyAktion({typ:"termin",titel:e.t,datum:e.k,beginn:e.st,ende:e.et,ort:e.loc});if(r.ok){nE++;undo.push(r.undo)}}
-    else if(e.typ==="aktion"){const r=applyAktion(e.aktion);if(r.ok){nA++;undo.push(r.undo)}else fail.push(r.msg)}
+    else if(e.typ==="aktion"){if(e.aktion&&e.aktion.typ==="lernplan"){fail.push("Lernplan verschieben bitte im Chat bestätigen");continue}const r=applyAktion(e.aktion);if(r.ok){nA++;undo.push(r.undo)}else fail.push(r.msg)}
   }
   if(!nT&&!nE&&!nA&&!fail.length)return;
   renderAll();
@@ -3492,7 +3504,9 @@ const modellName=m=>String(m||"").replace(/^gemini-/,"Gemini ").replace(/^claude
 function renderKi(){
   const log=$("ki-log");
   log.innerHTML=KIH.map((m,i)=>m.role==="user"?`<div class="kim u">${kiFmt(m.content)}</div>`
-    :`<div class="kim a${m.err?" err":""}">${kiFmt(m.content)}${(m.aktionen||[]).filter((a,j)=>!m.done[j]).length>1?`<div class="akt all"><span>${m.aktionen.filter((a,j)=>!m.done[j]).length} Vorschläge</span><button type="button" class="btn sm" data-aktall="${i}">Alle übernehmen</button></div>`:""}${(m.aktionen||[]).map((a,j)=>`<div class="akt${m.done[j]==="ok"||m.done[j]==="auto"?" ok":m.done[j]==="x"?" no":""}"><span>${esc(m.meld&&m.meld[j]?m.meld[j]:aktText(a))}</span>${m.done[j]==="auto"?`<button type="button" class="btn tint sm" data-aktundo="${i}:${j}">Rückgängig</button>`:m.done[j]?`<em>${m.done[j]==="x"?"Nicht möglich":m.done[j]==="undo"?"Rückgängig gemacht":"Übernommen"}</em>`:`<button type="button" class="btn sm" data-akt="${i}:${j}">Übernehmen</button>`}</div>`).join("")}${m.modell?`<small class="kimeta">${esc(modellName(m.modell))}${m.sek!=null?` · ${m.sek} s`:""}${m.hinweis?` · ${esc(m.hinweis)}`:""}</small>`:""}</div>`).join("")
+    :`<div class="kim a${m.err?" err":""}">${kiFmt(m.content)}${(m.aktionen||[]).filter((a,j)=>!m.done[j]&&a.typ!=="lernplan").length>1?`<div class="akt all"><span>${m.aktionen.filter((a,j)=>!m.done[j]&&a.typ!=="lernplan").length} Vorschläge</span><button type="button" class="btn sm" data-aktall="${i}">Alle übernehmen</button></div>`:""}${(m.aktionen||[]).map((a,j)=>a.typ==="lernplan"&&!m.done[j]
+      ?`<div class="akt ask"><span><b>Bist du sicher?</b> ${esc(aktText(a))}</span><span class="aktb"><button type="button" class="btn sm" data-aktno="${i}:${j}">Nein</button><button type="button" class="btn fit sm" data-akt="${i}:${j}">Ja, verschieben</button></span></div>`
+      :`<div class="akt${m.done[j]==="ok"||m.done[j]==="auto"?" ok":m.done[j]==="x"||m.done[j]==="nein"?" no":""}"><span>${esc(m.meld&&m.meld[j]?m.meld[j]:aktText(a))}</span>${m.done[j]==="auto"?`<button type="button" class="btn tint sm" data-aktundo="${i}:${j}">Rückgängig</button>`:m.done[j]?`<em>${m.done[j]==="x"?"Nicht möglich":m.done[j]==="nein"?"Abgebrochen":m.done[j]==="undo"?"Rückgängig gemacht":"Übernommen"}</em>`:`<button type="button" class="btn sm" data-akt="${i}:${j}">Übernehmen</button>`}</div>`).join("")}${m.modell?`<small class="kimeta">${esc(modellName(m.modell))}${m.sek!=null?` · ${m.sek} s`:""}${m.hinweis?` · ${esc(m.hinweis)}`:""}</small>`:""}</div>`).join("")
     +(kiBusy?`<div class="kim a typing" aria-label="Optimus denkt nach"><i></i><i></i><i></i></div>`:"");
   $("ki-sug").hidden=KIH.length>0;
   $("ki-hint").textContent=`Antworten kommen von ${ST&&ST.anbieter==="claude"?"Claude (Anthropic)":"Google Gemini"} über deine Supabase-Funktion. Mitgeschickt werden die Frage, deine aktuelle Lernphase sowie Aufgaben und Termine der nächsten zwei Wochen. Vorschläge werden erst mit «Übernehmen» eingetragen.${ST&&ST.anbieter==="claude"?" Jede Frage verbraucht etwas API-Guthaben.":""}`;
@@ -3524,19 +3538,27 @@ $("ki-t").addEventListener("input",()=>{const t=$("ki-t");t.style.height="";t.st
 $("ki-sug").addEventListener("click",e=>{const b=e.target.closest("button");if(b)kiSend(b.textContent)});
 $("ki-log").addEventListener("click",e=>{
   const un=e.target.closest("[data-aktundo]");
-  if(un){const [i,j]=un.dataset.aktundo.split(":").map(Number),m=KIH[i];if(m&&m.undo&&m.undo[j]){m.undo[j]();delete m.undo[j];m.done[j]="undo";renderKi();renderAll();toast("Training wieder wie geplant")}return}
+  if(un){const [i,j]=un.dataset.aktundo.split(":").map(Number),m=KIH[i];if(m&&m.undo&&m.undo[j]){m.undo[j]();delete m.undo[j];m.done[j]="undo";renderKi();renderAll();toast(m.aktionen[j].typ==="lernplan"?"Lernplan wieder wie vorher":"Training wieder wie geplant")}return}
+  const no=e.target.closest("[data-aktno]");
+  if(no){const [i,j]=no.dataset.aktno.split(":").map(Number),m=KIH[i];if(m&&!m.done[j]){m.meld=m.meld||{};m.meld[j]="Nicht verschoben: "+aktText(m.aktionen[j]);m.done[j]="nein";renderKi()}return}
   const all=e.target.closest("[data-aktall]");
   if(all){
     const m=KIH[+all.dataset.aktall];if(!m)return;
     const undo=[];let n=0,fail="";
-    m.aktionen.forEach((a,j)=>{if(m.done[j])return;const r=applyAktion(a);m.done[j]=r.ok?"ok":"x";if(r.ok){n++;if(r.undo)undo.push([j,r.undo])}else if(!fail)fail=r.msg});
+    m.aktionen.forEach((a,j)=>{if(m.done[j]||a.typ==="lernplan")return;const r=applyAktion(a);m.done[j]=r.ok?"ok":"x";if(r.ok){n++;if(r.undo)undo.push([j,r.undo])}else if(!fail)fail=r.msg});
     renderKi();renderAll();
     toast(`${plural(n,"Vorschlag","Vorschläge")} übernommen${fail?" · "+fail:""}`,undo.length?()=>{for(const [j,u] of undo.reverse()){u();m.done[j]=""}renderKi();renderAll()}:null);
     return;
   }
   const b=e.target.closest("[data-akt]");if(!b)return;
   const [i,j]=b.dataset.akt.split(":").map(Number),m=KIH[i];if(!m||!m.aktionen[j]||m.done[j])return;
-  const r=applyAktion(m.aktionen[j]);m.done[j]=r.ok?"ok":"x";renderKi();renderAll();
+  const a=m.aktionen[j],r=applyAktion(a);
+  if(a.typ==="lernplan"){
+    /* Ganzer Lernplan: Ergebnis direkt in der Karte, mit Rückgängig */
+    m.meld=m.meld||{};m.undo=m.undo||{};m.meld[j]=r.msg;m.done[j]=r.ok?"auto":"x";if(r.ok)m.undo[j]=r.undo;
+    renderKi();toast(r.msg,r.ok?()=>{if(m.undo[j]){m.undo[j]();delete m.undo[j];m.done[j]="undo";renderKi();renderAll()}}:null);return;
+  }
+  m.done[j]=r.ok?"ok":"x";renderKi();renderAll();
   toast(r.msg,r.ok&&r.undo?()=>{r.undo();m.done[j]="";renderKi();renderAll()}:null);
 });
 $("ki-new").addEventListener("click",()=>{KIH=[];renderKi();$("ki-t").focus()});
@@ -3607,7 +3629,7 @@ $("sc-applink").addEventListener("click",async()=>{
 });
 function widgetScript(){
   const u=scUrl("widget"),app=location.origin+location.pathname+"#heute";
-  return `// Optimus-Widget für Scriptable (Optimus 3.2)
+  return `// Optimus-Widget für Scriptable (Optimus 3.3)
 // Entwurf, auf dem iPhone noch nicht getestet. Geschrieben für Scriptable 1.7.
 // Enthält deinen persönlichen Link: nicht weitergeben.
 const URL_DATEN = ${JSON.stringify(u)};
@@ -4099,6 +4121,34 @@ $("nh-go").addEventListener("click",()=>{
   renderAll();closeSheet();
   toast(`${plural(r.ziel.length,"Punkt","Punkte")} neu verteilt`,()=>{for(const p of before){const cur=planById(p.id);if(cur&&JSON.stringify(cur)!==JSON.stringify(p))putPlan(cleanPlan(p))}renderAll()});
 });
+
+/* ===== Lernplan als Ganzes um einen Lerntag verschieben (KI-Befehl «Schiebe den Lernplan vom … bis … nach vorne») =====
+   Jeder Lernpunkt von «von» bis «bis» rückt auf den vorherigen (dir −1) bzw. nächsten (dir +1) Lerntag seiner Lernphase.
+   Freie Tage und Prüfungstage zählen nicht als Lerntag. Prüfungen und Abgaben bleiben. Nie vor heute, nie auf oder
+   hinter die Prüfung des Fachs, nie aus der Lernphase hinaus; solche Punkte bleiben stehen und werden gemeldet. */
+function lernplanVerschieben(von,bis,dir,ausfuehren){
+  const moves=[],bleibt=[];
+  for(const p of plans){
+    const pruef=new Set(p.items.filter(x=>x.kind==="ex").map(x=>x.key));
+    const lerntag=k=>p.sp[k]!=="frei"&&!pruef.has(k);
+    const schritt=k=>{let n=k;for(let i=0;i<60;i++){n=addDay(n,dir);if(n<p.von||n>p.bis)return null;if(lerntag(n))return n}return null};
+    const ende=bis||p.bis;
+    for(const it of p.items){
+      if(it.kind!=="task"||it.key<von||it.key>ende)continue;
+      const z=schritt(it.key);
+      const ex=p.items.filter(x=>x.kind==="ex"&&x.s===it.s&&it.s!=="ot"&&x.key>=it.key).sort((a,b)=>a.key<b.key?-1:1)[0];
+      if(!z)bleibt.push({it,grund:"Rand der Lernphase"});
+      else if(z<TK)bleibt.push({it,grund:"wäre vor heute"});
+      else if(ex&&z>=ex.key)bleibt.push({it,grund:"Prüfung"});
+      else moves.push({p,it,nach:z});
+    }
+  }
+  if(!ausfuehren||!moves.length)return {n:moves.length,bleibt,undo:null};
+  const vorher=JSON.parse(JSON.stringify(plans)),geaendert=new Map();
+  for(const m of moves){m.it.key=m.nach;geaendert.set(m.p.id,m.p)}
+  for(const p of geaendert.values())putPlan(p);
+  return {n:moves.length,bleibt,undo:()=>{for(const p of vorher){const cur=planById(p.id);if(cur&&JSON.stringify(cur)!==JSON.stringify(p))putPlan(cleanPlan(p))}renderAll()}};
+}
 
 /* ===== Sleep, Recovery, Strain (Server rechnet aus den Health-Daten des Kurzbefehls; Skalen wie Bevel) ===== */
 var SLD=lsGet("optimus-koerper",null),SLBusy=null,SLMode="S",SLDay=null,BD=null;
